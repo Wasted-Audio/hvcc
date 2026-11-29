@@ -69,7 +69,7 @@ from hvcc.generators.ir2c.SignalTabhead import SignalTabhead
 from hvcc.generators.ir2c.SignalTabread import SignalTabread
 from hvcc.generators.ir2c.SignalTabwrite import SignalTabwrite
 from hvcc.generators.ir2c.SignalVar import SignalVar
-from hvcc.types.compiler import CompilerResp, ExternInfo
+from hvcc.types.compiler import CompilerMsg, CompilerNotif, CompilerResp, ExternInfo, NotificationEnum
 from hvcc.types.IR import IRGraph
 
 from ..HeavyGenException import HeavyGenException
@@ -140,6 +140,12 @@ class ir2c:
         "HvLightPipe.h", "HvLightPipe.c"
     })
 
+    # object types that are parsed into HeavyLang/HeavyIR, but have no C
+    # implementation yet
+    __NOT_IMPLEMENTED: Final[frozenset[str]] = frozenset({
+        "__faustgen2~"
+    })
+
     @classmethod
     def filter_hvhash(cls, x: float | str) -> str:
         """ Return the hash string of an object.
@@ -195,6 +201,19 @@ class ir2c:
         # read the hv.ir.json file
         with open(hv_ir_path, "r") as f:
             ir = IRGraph(**json.load(f))
+
+        missing = sorted({o.type for o in ir.objects.values()} & ir2c.__NOT_IMPLEMENTED)
+        if missing:
+            return CompilerResp(
+                stage="ir2c",
+                in_dir=hv_ir_path.parent,
+                in_file=hv_ir_path,
+                notifs=CompilerNotif(
+                    has_error=True,
+                    errors=[CompilerMsg(
+                        enum=NotificationEnum.ERROR_GENERIC,
+                        message=f"Object type \"{t}\" is not yet implemented in the C generation stage."
+                    ) for t in missing]))
 
         # the project name to be used as a part of file and function names
         name = ir.name.escaped

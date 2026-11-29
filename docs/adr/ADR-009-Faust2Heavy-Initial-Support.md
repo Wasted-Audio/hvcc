@@ -9,7 +9,7 @@ Issues:
 
 ## Context
 
-We want to support `faustgen2~` object. For this we need to allow the usage of it in Pd patches and then create a Heavy Graph implementation. After this the graph needs to be converted to an Intermediate Representation that can be forwarded to the `ir2c` stage. At this point we only need a clean conversion of the patch. The final C implementation will be done later.
+We want to support `faustgen2~` object. For this we need to allow the usage of it in Pd patches and then create a Heavy Graph implementation. After this the graph needs to be converted to an Intermediate Representation that can be forwarded to the `ir2c` stage. The `ir2c` stage does not implement the object yet. A patch containing `faustgen2~` converts to HeavyLang and HeavyIR, and then ir2c reports `Object type "__faustgen2~" is not yet implemented in the C generation stage.` No C output is written.
 
 ## Decision
 
@@ -25,7 +25,7 @@ In the `hv2ir` stage we create a new `HIrFaust` object that confirms the i/o-let
 
 ## MVP Definition
 
-A user can use `faustgen2~` object without errors and be able to generate both a HeavyLang and HeavyIR graph that includes the object and all its connections.
+A user can write a patch with `faustgen2~` and generate a HeavyLang and HeavyIR graph that contain the object with all its connections, with clear errors for wrong arguments, a missing patch file and mismatched connection types. C generation reports the object as not yet implemented.
 
 ## Future Improvements
 

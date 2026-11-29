@@ -94,12 +94,10 @@ class PdFaustObject(PdObject):
                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
         for conn_type, connections in self._outlet_connections.items():
+            expected = self.get_outlet_connection_type(int(conn_type))
             for connect in connections:
-                if connect.outlet_index == 0 and connect.conn_type != "-->":
-                    self.add_error(f"Outlet 0 must be a control outlet, got {connect.conn_type}",
-                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
-                if connect.outlet_index != 0 and connect.conn_type != "~f>":
-                    self.add_error(f"Outlet {connect.outlet_index} must be a signal outlet, got {connect.conn_type}",
+                if connect.conn_type != expected:
+                    self.add_error(f"Outlet {connect.outlet_index} expected type {expected}, got {connect.conn_type}",
                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
     def to_hv(self) -> Heavy:
