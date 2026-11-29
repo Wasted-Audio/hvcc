@@ -12,11 +12,6 @@ Features:
 * Daisy: improve `display_process` discovery and fallback
 * pd2gui: transparent knobs
 
-Updates:
-
-* Python typing syntax
-* Custom Exceptions
-
 Bugfixes:
 
 * Drop empty expressions (#441)
@@ -30,6 +25,11 @@ Bugfixes:
 Tests:
 
 * Add jinja2 filter coverage
+
+Updates:
+
+* Python typing syntax
+* Custom Exceptions
 
 0.17.3
 -----
