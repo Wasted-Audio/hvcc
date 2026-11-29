@@ -151,7 +151,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == "gain"
+    assert obj.args["faustpatch"] == str(faust_name)
 
 
 def test_faustgen_args_errors(tmp_path: Path):

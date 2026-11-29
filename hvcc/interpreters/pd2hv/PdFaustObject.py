@@ -82,6 +82,9 @@ class PdFaustObject(PdObject):
             self.add_error(f"Faust patch not found: {dsp_path}")
             return
 
+        # store the resolved absolute path to the Faust patch
+        self.faustpatch = str(patch)
+
     def to_hv(self) -> Heavy:
         return Heavy(
             type=f"__{self.obj_type}",
