@@ -77,8 +77,7 @@ class PdGraph(PdObject):
         return self.__connections
 
     @property
-    def path(self) -> Path:
-        """ Returns the full path of this graph file. """
+    def pd_path(self) -> Path:
         return self.__pd_path
 
     def add_object(self, obj: PdObject) -> int:

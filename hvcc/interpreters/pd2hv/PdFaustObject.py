@@ -73,7 +73,7 @@ class PdFaustObject(PdObject):
         if not patch.is_absolute():
             # a relative patch is relative to the Pd file the object lives in,
             assert self.parent_graph is not None
-            patch = self.parent_graph.path.parent / patch
+            patch = self.parent_graph.pd_path.parent / patch
 
         patch = patch.resolve()
         dsp_path = Path(f"{patch}.dsp")

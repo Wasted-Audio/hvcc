@@ -80,5 +80,5 @@ class PdLibSignalGraph(PdGraph):
 
     def __repr__(self) -> str:
         return "[{0} {1}]".format(
-            self.__pd_path.stem,
+            self.pd_path.stem,
             " ".join(self.obj_args[1:]))
