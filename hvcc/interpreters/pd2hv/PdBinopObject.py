@@ -148,7 +148,7 @@ class PdBinopObject(PdObject):
 
             # add connection from sig~ to this object
             c = Connection(sig_obj, 0, self, inlet_index, "~f>")
-            self.parent_graph._PdGraph__connections.append(c)  # update the local connections list
+            self.parent_graph.connections.append(c)  # update the local connections list
             sig_obj.add_connection(c)
             self.add_connection(c)
 
@@ -161,12 +161,12 @@ class PdBinopObject(PdObject):
 
                 # add connection from fromobj to new sig
                 new_conn = Connection(from_obj, old_conn.outlet_index, sig_obj, 0, "-->")
-                self.parent_graph._PdGraph__connections.append(new_conn)
+                self.parent_graph.connections.append(new_conn)
                 sig_obj.add_connection(new_conn)
                 from_obj.add_connection(new_conn)
 
                 # remove connection from fromobj
-                self.parent_graph._PdGraph__connections.remove(old_conn)
+                self.parent_graph.connections.remove(old_conn)
                 from_obj.remove_connection(old_conn)
                 self.remove_connection(old_conn)
 
