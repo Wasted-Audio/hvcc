@@ -57,10 +57,6 @@ class PdGraph(PdObject):
         # only used is this graph is actually a subpatch
         self.subpatch_name: str | None = None
 
-        # TODO(dromer) these are virtual attributes that are only instantiated with internal representation
-        self._PdGraph__connections: list[Connection] = self.__connections
-        self._PdGraph__pd_path: Path = self.__pd_path
-
     @property
     def dollar_zero(self) -> str:
         return self.obj_args[0]
@@ -75,6 +71,10 @@ class PdGraph(PdObject):
             return False
         else:
             return self.parent_graph.__pd_path == self.__pd_path if not self.is_root else False
+
+    @property
+    def connections(self) -> list[Connection]:
+        return self.__connections
 
     @property
     def path(self) -> Path:
