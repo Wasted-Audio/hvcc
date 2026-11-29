@@ -114,6 +114,29 @@ def test_trigger_convert_args():
 
 
 def test_faustgen_patch(tmp_path: Path):
+    faust_patch = tmp_path / "gain.dsp"
+    faust_name = faust_patch.parent / faust_patch.stem
+    faust_patch.write_text(
+        """process = _;"""
+    )
+    # Absolute path of faust patch
+    pd_path = tmp_path / "faust_patch.pd"
+    pd_path.write_text(
+        f"""#N canvas 827 239 734 565 12;
+#X obj 86 129 faustgen2~ {faust_name};
+""")
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert not notices.has_error
+    assert not notices.errors
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.type == "__faustgen2~"
+    assert obj.args["faustpatch"] == str(faust_name)
+
+    # relative path of faust patch
     pd_path = tmp_path / "faust_patch.pd"
     pd_path.write_text(
         """#N canvas 827 239 734 565 12;
@@ -143,10 +166,15 @@ def test_faustgen_args_errors(tmp_path: Path):
     assert len(notices.errors) == 1
     assert "No patch arguments" in notices.errors[0].message
 
+    faust_patch = tmp_path / "gain.dsp"
+    faust_name = faust_patch.parent / faust_patch.stem
+    faust_patch.write_text(
+        """process = _;"""
+    )
     multi_arg_path = tmp_path / "faust_multi_arg.pd"
     multi_arg_path.write_text(
-        """#N canvas 827 239 734 565 12;
-#X obj 86 129 faustgen2~ gain extra;
+        f"""#N canvas 827 239 734 565 12;
+#X obj 86 129 faustgen2~ {faust_name} extra;
 """)
 
     graph = PdParser().graph_from_file(multi_arg_path)
@@ -156,10 +184,15 @@ def test_faustgen_args_errors(tmp_path: Path):
 
 
 def test_faustgen_iolets(tmp_path: Path):
+    faust_patch = tmp_path / "stereogain.dsp"
+    faust_name = faust_patch.parent / faust_patch.stem
+    faust_patch.write_text(
+        """process = _,_;"""
+    )
     pd_path = tmp_path / "faust_iolets.pd"
     pd_path.write_text(
-        """#N canvas 827 239 734 565 12;
-#X obj 144 126 faustgen2~ stereogain;
+        f"""#N canvas 827 239 734 565 12;
+#X obj 144 126 faustgen2~ {faust_name};
 #X obj 144 67 loadbang;
 #X obj 144 158 print;
 #X obj 287 67 osc~ 220;
@@ -202,16 +235,21 @@ def test_faustgen_iolets(tmp_path: Path):
 
 
 def test_faustgen_mixed_inlets(tmp_path: Path):
+    faust_patch = tmp_path / "gain.dsp"
+    faust_name = faust_patch.parent / faust_patch.stem
+    faust_patch.write_text(
+        """process = _;"""
+    )
     pd_path = tmp_path / "faust_mixed_inlets.pd"
     pd_path.write_text(
-        """#N canvas 827 239 734 565 12;
+        f"""#N canvas 827 239 734 565 12;
 #N canvas 0 0 200 200 mixed0 0;
 #X obj 10 10 outlet -~>;
 #X restore 50 50 pd mixed0;
 #N canvas 0 0 200 200 mixed1 0;
 #X obj 10 10 outlet -~>;
 #X restore 150 50 pd mixed1;
-#X obj 100 120 faustgen2~ gain;
+#X obj 100 120 faustgen2~ {faust_name};
 #X connect 0 0 2 0;
 #X connect 1 0 2 1;
 """)

@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-
+from pathlib import Path
 
 from hvcc.types.Heavy import Heavy, HvPos
 
@@ -64,7 +64,23 @@ class PdFaustObject(PdObject):
         return "-->" if outlet_index == 0 else "~f>"
 
     def validate_configuration(self) -> None:
-        pass
+        if not self.faustpatch:
+            # already reported as a missing argument
+            return
+
+        patch = Path(self.faustpatch).expanduser()
+
+        if not patch.is_absolute():
+            # a relative patch is relative to the Pd file the object lives in,
+            assert self.parent_graph is not None
+            patch = self.parent_graph.path.parent / patch
+
+        patch = patch.resolve()
+        dsp_path = Path(f"{patch}.dsp")
+
+        if not dsp_path.is_file():
+            self.add_error(f"Faust patch not found: {dsp_path}")
+            return
 
     def to_hv(self) -> Heavy:
         return Heavy(

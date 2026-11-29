@@ -46,6 +46,10 @@ def obj_id_from_type(ir: IRGraph, obj_type: str) -> str:
 
 
 def test_faustgen_ir_base(tmp_path: Path):
+    faust_patch = tmp_path / "stereogain.dsp"
+    faust_patch.write_text(
+        """process = _,_;"""
+    )
     pd_path = tmp_path / "faust_ir.pd"
     pd_path.write_text(
         """#N canvas 827 239 734 565 12;
@@ -261,6 +265,10 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
 
 
 def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
+    faust_patch = tmp_path / "gain.dsp"
+    faust_patch.write_text(
+        """process = _;"""
+    )
     ir = compile_pd_to_ir(
         tmp_path,
         """#N canvas 827 239 734 565 12;
