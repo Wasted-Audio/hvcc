@@ -266,6 +266,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
 
 def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     faust_patch = tmp_path / "gain.dsp"
+    faust_name = faust_patch.parent / faust_patch.stem
     faust_patch.write_text(
         """process = _;"""
     )
@@ -289,7 +290,7 @@ def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     faust_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__faustgen2~"]
     assert len(faust_ids) == 1
     faust_id = faust_ids[0]
-    assert ir.objects[faust_id].args["faustpatch"] == "gain"
+    assert ir.objects[faust_id].args["faustpatch"] == str(faust_name)
     assert faust_id in ir.init.order
 
     process_by_id = {entry.id: entry for entry in ir.signal.processOrder}
