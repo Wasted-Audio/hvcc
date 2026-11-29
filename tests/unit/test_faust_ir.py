@@ -284,8 +284,7 @@ def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
 #X connect 1 0 5 0;
 #X connect 3 0 0 1;
 #X connect 5 0 0 0;
-""",
-    )
+""")
 
     faust_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__faustgen2~"]
     assert len(faust_ids) == 1

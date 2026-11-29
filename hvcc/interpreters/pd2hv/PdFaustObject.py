@@ -17,13 +17,14 @@ from pathlib import Path
 
 from hvcc.types.Heavy import Heavy, HvPos
 
+from .NotificationEnum import NotificationEnum
 from .PdObject import PdObject
 
 
 class PdFaustObject(PdObject):
     """
     Limitations (compared to faustgen2~):
-    - requires patch name as argument
+    - requires patch name (without extension) as argument
     """
 
     def __init__(
@@ -84,6 +85,22 @@ class PdFaustObject(PdObject):
 
         # store the resolved absolute path to the Faust patch
         self.faustpatch = str(patch)
+
+        for conn_type, connections in self._inlet_connections.items():
+            expected = self.get_inlet_connection_type(int(conn_type))
+            for connect in connections:
+                if connect.conn_type != expected:
+                    self.add_error(f"Inlet {connect.inlet_index} expected type {expected}, got {connect.conn_type}",
+                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
+
+        for conn_type, connections in self._outlet_connections.items():
+            for connect in connections:
+                if connect.outlet_index == 0 and connect.conn_type != "-->":
+                    self.add_error(f"Outlet 0 must be a control outlet, got {connect.conn_type}",
+                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
+                if connect.outlet_index != 0 and connect.conn_type != "~f>":
+                    self.add_error(f"Outlet {connect.outlet_index} must be a signal outlet, got {connect.conn_type}",
+                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
     def to_hv(self) -> Heavy:
         return Heavy(
