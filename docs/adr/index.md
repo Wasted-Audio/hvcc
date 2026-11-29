@@ -10,3 +10,4 @@ Features that are large, or have a significant impact on other parts of the code
 - [ADR-006: gui2dpf Templates](ADR-006-gui2dpf-Templates.md)
 - [ADR-007: Metamodule Generator](ADR-007-MetaModule-Generator.md)
 - [ADR-008: Unified GUI Object Order](ADR-008-Unified-GUI-Object-Order.md)
+- [ADR-009: Faust2Heavy Initial Support](ADR-009-Faust2Heavy-Initial-Support.md)
