@@ -2816,6 +2816,7 @@
 <li>SIMD: signal comparisons (<code>&lt;~</code>, <code>&gt;~</code>, <code>==~</code>, ...) output <code>1.0</code> instead of a bit mask</li>
 <li>pd2gui: improve float size and add width parameter</li>
 <li>pd2gui: correctly parse the order of objects and subpatches (breaking! - <a href="docs/adr/ADR-008-Unified-GUI-Object-Order.md">ADR-008</a>)</li>
+<li>AVX: no aligned 32-byte accesses to buffers that are only 16-byte aligned (<code>threshold~</code>, <code>exp</code>/<code>pow</code>, <code>lorenz~</code>)</li>
 </ul>
 <p>Tests:</p>
 <ul>
