@@ -576,9 +576,9 @@ static inline void __hv_max_i(hv_bIni_t bIn0, hv_bIni_t bIn1, hv_bOuti_t bOut) {
 
 static inline void __hv_pow_f(hv_bInf_t bIn0, hv_bInf_t bIn1, hv_bOutf_t bOut) {
 #if HV_SIMD_AVX
-  float b[16];
+  float b[2*HV_N_SIMD];
   _mm256_storeu_ps(b, bIn0);
-  _mm256_storeu_ps(b+8, bIn1);
+  _mm256_storeu_ps(b+HV_N_SIMD, bIn1);
   *bOut = _mm256_set_ps(
       hv_pow_f(b[7], b[15]),
       hv_pow_f(b[6], b[14]),
@@ -589,9 +589,9 @@ static inline void __hv_pow_f(hv_bInf_t bIn0, hv_bInf_t bIn1, hv_bOutf_t bOut) {
       hv_pow_f(b[1], b[9]),
       hv_pow_f(b[0], b[8]));
 #elif HV_SIMD_SSE
-  float b[8];
+  float b[2*HV_N_SIMD];
   _mm_storeu_ps(b, bIn0);
-  _mm_storeu_ps(b+4, bIn1);
+  _mm_storeu_ps(b+HV_N_SIMD, bIn1);
   *bOut = _mm_set_ps(
       hv_pow_f(b[3], b[7]),
       hv_pow_f(b[2], b[6]),

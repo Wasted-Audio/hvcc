@@ -46,6 +46,8 @@ static inline void __hv_lorenz_scalar_f(
 static inline void __hv_lorenz_f(SignalLorenz *o,
     hv_bInf_t bInStep, hv_bInf_t bInS, hv_bInf_t bInR, hv_bInf_t bInB,
     hv_bOutf_t bOutX, hv_bOutf_t bOutY, hv_bOutf_t bOutZ) {
+  // x/y/z are plain stack arrays: 32-byte alignment is never guaranteed and
+  // 16-byte only by compiler convention on 32-bit, so both loads stay unaligned
 #if HV_SIMD_AVX
   const float *const h = (float *) &bInStep;
   const float *const s = (float *) &bInS;
