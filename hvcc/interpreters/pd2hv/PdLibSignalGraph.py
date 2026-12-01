@@ -53,7 +53,7 @@ class PdLibSignalGraph(PdGraph):
 
             # add connection from sig~ to this abstraction
             c = Connection(sig_obj, 0, self, 0, "~f>")
-            self.parent_graph._PdGraph__connections.append(c)  # update the local connections list
+            self.parent_graph.connections.append(c)  # update the local connections list
             sig_obj.add_connection(c)
             self.add_connection(c)
 
@@ -66,12 +66,12 @@ class PdLibSignalGraph(PdGraph):
 
                 # add connection from fromobj to new sig
                 new_conn = Connection(from_obj, old_conn.outlet_index, sig_obj, 0, "-->")
-                self.parent_graph._PdGraph__connections.append(new_conn)
+                self.parent_graph.connections.append(new_conn)
                 sig_obj.add_connection(new_conn)
                 from_obj.add_connection(new_conn)
 
                 # remove connection from fromobj
-                self.parent_graph._PdGraph__connections.remove(old_conn)
+                self.parent_graph.connections.remove(old_conn)
                 from_obj.remove_connection(old_conn)
                 self.remove_connection(old_conn)
 
@@ -80,5 +80,5 @@ class PdLibSignalGraph(PdGraph):
 
     def __repr__(self) -> str:
         return "[{0} {1}]".format(
-            self._PdGraph__pd_path.stem,
+            self.pd_path.stem,
             " ".join(self.obj_args[1:]))

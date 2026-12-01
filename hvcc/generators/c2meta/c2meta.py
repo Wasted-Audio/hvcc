@@ -82,6 +82,7 @@ class c2meta(Generator):
     @classmethod
     def compile(
         cls,
+        in_path: Path,
         c_src_dir: Path,
         out_dir: Path,
         externs: ExternInfo,
@@ -202,9 +203,9 @@ class c2meta(Generator):
 
             mm_json_path = Path(out_dir, "plugin-mm.json")
             mm_json = mmJson(
-                MetaModulePluginMaintainer="Wasted Audio",
-                MetaModulePluginMaintainerEmail="developer@wasted.audio",
-                MetaModulePluginMaintainerUrl="https://wasted.audio",
+                MetaModulePluginMaintainer=mm_meta.brand,
+                MetaModulePluginMaintainerEmail=mm_meta.email,
+                MetaModulePluginMaintainerUrl=mm_meta.url,
                 MetaModuleDescription=mm_meta.description
             )
 

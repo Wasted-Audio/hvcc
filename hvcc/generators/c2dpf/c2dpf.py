@@ -27,15 +27,8 @@ from hvcc.types.compiler import (
     ExternInfo,
     Generator,
 )
-from hvcc.types.meta import (
-    DPF,
-    DPFPortGroupConfig,
-    DPFPortGroups,
-    DPFUISize,
-    DPFUIType,
-    Meta,
-    slugify,
-)
+from hvcc.types.dpf import DPFPortGroupConfig, DPFPortGroups, DPFUISize, DPFUIType, slugify
+from hvcc.types.meta import DPF, Meta
 
 from ..copyright import copyright_manager
 from ..filters import filter_uniqueid
@@ -90,6 +83,7 @@ class c2dpf(Generator):
     @classmethod
     def compile(
         cls,
+        in_path: Path,
         c_src_dir: Path,
         out_dir: Path,
         externs: ExternInfo,
