@@ -56,6 +56,7 @@ from hvcc.generators.ir2c.SignalCPole import SignalCPole
 from hvcc.generators.ir2c.SignalDel1 import SignalDel1
 from hvcc.generators.ir2c.SignalEnvelope import SignalEnvelope
 from hvcc.generators.ir2c.SignalExpr import SignalExpr
+from hvcc.generators.ir2c.SignalFaust import SignalFaust
 from hvcc.generators.ir2c.SignalLine import SignalLine
 from hvcc.generators.ir2c.SignalLorenz import SignalLorenz
 from hvcc.generators.ir2c.SignalMath import SignalMath
@@ -89,6 +90,7 @@ class ir2c:
         "__cast_s": ControlCast,
         "__expr": ControlExpr,
         "__expr~": SignalExpr,
+        "__faustgen2~": SignalFaust,
         "__message": ControlMessage,
         "__system": ControlSystem,
         "__receive": ControlReceive,
@@ -143,7 +145,6 @@ class ir2c:
     # object types that are parsed into HeavyLang/HeavyIR, but have no C
     # implementation yet
     __NOT_IMPLEMENTED: Final[frozenset[str]] = frozenset({
-        "__faustgen2~"
     })
 
     @classmethod
