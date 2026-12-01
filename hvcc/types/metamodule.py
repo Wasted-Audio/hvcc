@@ -8,6 +8,9 @@ from pathlib import Path
 from pydantic import BaseModel, Field, field_validator, model_validator
 from pydantic_extra_types.color import Color
 
+HVCC_ROOT = Path(__file__).parent.parent
+ASSETS = HVCC_ROOT / 'generators' / 'c2meta' / 'assets'
+
 
 class XY(BaseModel):
     x: int | None = None
@@ -22,15 +25,15 @@ class XY(BaseModel):
         return self
 
 
-class Knob(XY, BaseModel):
+class Knob(XY):
     param: str
-    image: Path = Field(default=Path(__file__).parent / '../generators/c2meta/assets/knob.png')
+    image: Path = Field(ASSETS / 'knob.png')
 
 
-class Jack(XY, BaseModel):
+class Jack(XY):
     id: int
     name: str | None = None
-    image: Path = Field(default=Path(__file__).parent / '../generators/c2meta/assets/jack.png')
+    image: Path = Field(default=ASSETS / 'jack.png')
 
 
 class Input(Jack):
@@ -41,12 +44,12 @@ class Output(Jack):
     pass
 
 
-class Led(XY, BaseModel):
+class Led(XY):
     led: str
-    image: Path = Field(default=Path(__file__).parent / '../generators/c2meta/assets/led.png')
+    image: Path = Field(default=ASSETS / 'led.png')
 
 
-class Panel(XY, BaseModel):
+class Panel(XY):
     image: Path | None = None
     color: Color | None = None
 
