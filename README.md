@@ -56,6 +56,7 @@ Python 3.10 up to 3.15
 - `pydantic` (for data types)
 - `pydantic-extra-types` (for data types)
 - `arpeggio` (for `expr~` translation)
+- `pillow` (for `c2meta` panel generation)
 
 For tests:
 

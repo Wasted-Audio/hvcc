@@ -97,7 +97,7 @@ class c2meta(Generator):
         tick = time.time()
         patch_meta = patch_meta or Meta()
 
-        out_dir = Path(out_dir, "plugin")
+        out_dir = Path(out_dir, "metaplugin")
         receiver_list = externs.parameters.inParam
         sender_list = externs.parameters.outParam
 

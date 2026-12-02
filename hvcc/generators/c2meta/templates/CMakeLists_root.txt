@@ -17,4 +17,4 @@ project({{ name }}
     LANGUAGES C CXX ASM
 )
 
-add_subdirectory(plugin)
+add_subdirectory(metaplugin)
