@@ -25,16 +25,20 @@ class SignalFaust(HeavyObject):
     preamble = "sFaust"
 
     @classmethod
-    def get_C_header_set(cls) -> set:
-        return {"HvSignalFaust.h"}
+    def get_C_struct(cls, obj_type: str = "") -> str:
+        return ""
 
-    @classmethod
-    def get_C_file_set(cls) -> set:
-        return {"HvSignalFaust.h", "HvSignalFaust.c"}
+    # @classmethod
+    # def get_C_header_set(cls) -> set:
+    #     return {"HvSignalFaust.h"}
 
-    @classmethod
-    def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        return ["sFaust_free()"]
+    # @classmethod
+    # def get_C_file_set(cls) -> set:
+    #     return {"HvSignalFaust.h", "HvSignalFaust.c"}
+
+    # @classmethod
+    # def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
+    #     return ["sFaust_free()"]
 
     @classmethod
     def get_C_init(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
@@ -59,3 +63,17 @@ class SignalFaust(HeavyObject):
                 cls._c_buffer(process_dict.inputBuffers[0])
             )
         ]
+
+    @classmethod
+    def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
+        header_name = "HvFaust_Something.h"
+        header_str = "content"
+
+        return header_name, header_str
+
+    @classmethod
+    def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
+        impl_name = "HvFaust_Something.c"
+        header_str = "content"
+
+        return impl_name, header_str

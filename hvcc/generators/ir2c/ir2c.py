@@ -246,6 +246,7 @@ class ir2c:
         class_header_lines = []
         class_impl_lines = []
         gen_header_files: list[tuple[str, str]] = []
+        gen_impl_files: list[tuple[str, str]] = []
 
         for obj_id in ir.init.order:
             o = ir.objects[obj_id]
@@ -319,6 +320,10 @@ class ir2c:
                 gen_header_files.append(header)
                 include_set.add(header[0])
 
+            impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
+            if impl is not None:
+                gen_impl_files.append(impl)
+
         # Render name into Expr~ impls
         obj_impl_lines = [env.from_string(line).render(name=name) for line in obj_impl_lines]
 
@@ -383,6 +388,11 @@ class ir2c:
         for file, head in gen_header_files:
             with open(Path(output_dir, file), "w") as f:
                 f.write(head)
+
+        # write extra implementations
+        for file, impl in gen_impl_files:
+            with open(Path(output_dir, file), "w") as f:
+                f.write(impl)
 
         # copy static files to output directory
         for f in file_set:
