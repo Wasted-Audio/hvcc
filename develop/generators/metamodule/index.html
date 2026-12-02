@@ -2241,7 +2241,7 @@
 </span></code></pre></div>
 <p>Object positions are in pixel position relative to the top-left of the panel and top-left of the object image. The panel image height must always be 240px.</p>
 <p>When only the optional <code>panel.color</code> is set, using either hexadecimal or an RGB tuple values, this will set the color of the generated panel.</p>
-<p>An additional <code>plugin/screenshot.png</code> will be generated based on the panel, assets and their positions.</p>
+<p>An additional <code>metaplugin/screenshot.png</code> will be generated based on the panel, assets and their positions.</p>
 <h2 id="building">Building</h2>
 <p>In order to build the generated MetaModule project you need:</p>
 <ul>
@@ -2255,10 +2255,10 @@
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>cmake<span class="w"> </span>--build<span class="w"> </span>build
 </span></code></pre></div>
 <p>This should result in a successful build:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>copy<span class="w"> </span>from<span class="w"> </span><span class="sb">`</span>&lt;plugin_name&gt;-debug.so<span class="s1">' [elf32-littlearm] to `&lt;output_dir&gt;/build/plugin/&lt;plugin_name&gt;.so'</span><span class="w"> </span><span class="o">[</span>elf32-littlearm<span class="o">]</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>copy<span class="w"> </span>from<span class="w"> </span><span class="sb">`</span>&lt;plugin_name&gt;-debug.so<span class="s1">' [elf32-littlearm] to `&lt;output_dir&gt;/build/metaplugin/&lt;plugin_name&gt;.so'</span><span class="w"> </span><span class="o">[</span>elf32-littlearm<span class="o">]</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">   </span>text<span class="w">    </span>data<span class="w">     </span>bss<span class="w">     </span>dec<span class="w">     </span>hex<span class="w"> </span>filename
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="m">48336</span><span class="w">    </span><span class="m">1776</span><span class="w">    </span><span class="m">2164</span><span class="w">   </span><span class="m">52276</span><span class="w">    </span>cc34<span class="w"> </span>&lt;output_dir&gt;/build/plugin/&lt;plugin_name&gt;.so
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Checking<span class="w"> </span><span class="k">if</span><span class="w"> </span>symbols<span class="w"> </span><span class="k">in</span><span class="w"> </span>&lt;output_dir&gt;/build/plugin/&lt;plugin_name&gt;.so<span class="w"> </span>would<span class="w"> </span>be<span class="w"> </span>resolved
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="m">48336</span><span class="w">    </span><span class="m">1776</span><span class="w">    </span><span class="m">2164</span><span class="w">   </span><span class="m">52276</span><span class="w">    </span>cc34<span class="w"> </span>&lt;output_dir&gt;/build/metaplugin/&lt;plugin_name&gt;.so
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Checking<span class="w"> </span><span class="k">if</span><span class="w"> </span>symbols<span class="w"> </span><span class="k">in</span><span class="w"> </span>&lt;output_dir&gt;/build/metaplugin/&lt;plugin_name&gt;.so<span class="w"> </span>would<span class="w"> </span>be<span class="w"> </span>resolved
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>All<span class="w"> </span>symbols<span class="w"> </span>found!
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>------------------
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>Creating<span class="w"> </span>plugin<span class="w"> </span>at<span class="w"> </span>&lt;output_dir&gt;/metamodule-plugins/&lt;plugin_name&gt;.mmplugin
