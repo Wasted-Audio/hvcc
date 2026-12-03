@@ -19,11 +19,12 @@ import sys
 
 from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.interpreters.pd2hv.PdParser import PdParser
-from hvcc.types.meta import DPF, Daisy, Meta
+from hvcc.types.meta import DPF, Daisy, Meta, MetaModule
 
 gens = {
     "dpf": DPF,
-    "daisy": Daisy
+    "daisy": Daisy,
+    "metamodule": MetaModule
 }
 
 
