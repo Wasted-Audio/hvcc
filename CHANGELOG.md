@@ -1,7 +1,7 @@
 CHANGELOG
 =====
 
-Next Release
+0.18.0
 -----
 
 Features:
