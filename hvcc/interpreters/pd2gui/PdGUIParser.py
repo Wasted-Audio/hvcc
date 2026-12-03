@@ -4,17 +4,40 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 import re
-
 from collections import Counter
-from typing import Generator, Optional, Union
+from collections.abc import Generator
 from pathlib import Path
 
 from hvcc.interpreters.pd2hv.PdParser import PdParser
 from hvcc.types.GUI import (
-    Size, Coords, Font, LabelShow, LabelPos, Label, Color, Canvas,
-    Bang, Toggle, VRadio, HRadio, VSlider, HSlider, Knob,  Number, Float,
-    Comment, Popmenu, GUIObjects, Graph, GraphRoot
+    Bang,
+    Canvas,
+    Color,
+    Comment,
+    Coords,
+    Float,
+    Font,
+    Graph,
+    GraphRoot,
+    GUIObjects,
+    HRadio,
+    HSlider,
+    Knob,
+    Label,
+    LabelPos,
+    LabelShow,
+    Number,
+    Popmenu,
+    Size,
+    Toggle,
+    VRadio,
+    VSlider,
 )
+
+from ..HeavyPdException import HeavyPdException
+
+PD_FONT_METRICS = {8: 5, 10: 6, 12: 7, 16: 10, 24: 14, 36: 22}
+PD_DEFAULT_FONT_SIZE = 12
 
 
 class PdGUIParser(PdParser):
@@ -33,9 +56,9 @@ class PdGUIParser(PdParser):
     def gui_from_file(
         self,
         file_path: Path,
-        obj_args: Optional[list] = None,
+        obj_args: list | None = None,
         is_root: bool = True
-    ) -> tuple[Optional[Union[Graph, GraphRoot]], bool]:
+    ) -> tuple[Graph | GraphRoot | None, bool]:
         if is_root:
             self.search_paths.append(file_path)
 
@@ -46,7 +69,7 @@ class PdGUIParser(PdParser):
         graph_args = [self.__DOLLAR_ZERO] + (obj_args or [])
 
         if not canvas_line.startswith("#N canvas"):
-            raise Exception(f"Pd files must begin with \"#N canvas\": {canvas_line}")
+            raise HeavyPdException(f"Pd files must begin with \"#N canvas\": {canvas_line}")
 
         g, gop = self.gui_from_canvas(
             file_iterator,
@@ -65,11 +88,10 @@ class PdGUIParser(PdParser):
         graph_args: list,
         pd_path: Path,
         is_root: bool = False
-    ) -> tuple[Optional[Union[Graph, GraphRoot]], bool]:
+    ) -> tuple[Graph | GraphRoot | None, bool]:
 
         objects: list[GUIObjects] = []
-        graphs: list[Graph] = []
-        x: Optional[GUIObjects] = None
+        x: GUIObjects | None = None
 
         # graph on parent settings
         gop: bool = False
@@ -78,121 +100,115 @@ class PdGUIParser(PdParser):
         obj_type = ""
         obj_args = []
 
-        try:
-            for li in file_iterator:
-                line = self.split_line(li)
+        for li in file_iterator:
+            line = self.split_line(li)
 
-                if line[0] == "#N":
-                    if line[1] == "canvas":
-                        g, gop = self.gui_from_canvas(
-                            file_iterator=file_iterator,
-                            canvas_line=li,
+            if line[0] == "#N":
+                if line[1] == "canvas":
+                    g, gop = self.gui_from_canvas(
+                        file_iterator=file_iterator,
+                        canvas_line=li,
+                        graph_args=graph_args,
+                        pd_path=pd_path
+                    )
+                    if gop:
+                        assert isinstance(g, Graph)
+                        objects.append(g)
+
+            elif line[0] == "#X":
+                if line[1] == "coords":
+                    try:
+                        if int(line[8]) > 0:
+                            # canvas is active
+                            gop = True
+                            gop_start = Coords(x=int(line[9]), y=int(line[10]))
+                            gop_size = Size(x=int(line[6]), y=int(line[7]))
+                    except IndexError:
+                        continue
+
+                elif line[1] == "restore":
+                    if gop:
+                        objects = self.filter_invisible_objects(objects, gop_start, gop_size)
+                        self.object_counter["graph"] += 1
+
+                        return Graph(
+                            id=f"graph{self.object_counter['graph']}",
+                            position=Coords(
+                                x=int(line[2]),
+                                y=int(line[3])
+                            ),
+                            gop_start=gop_start,
+                            size=gop_size,
+                            objects=objects
+                        ), gop
+                    else:
+                        return None, False
+
+                elif line[1] == "text":
+                    x = self.add_comment(line)
+
+                elif line[1] == "floatatom":
+                    obj_args = self.__resolve_object_args(
+                        obj_args=line[1:],
+                        graph_args=graph_args,
+                        is_root=is_root
+                    )
+
+                    # replace args with resolved args
+                    line = line[:1] + obj_args
+                    x = self.add_float(line)
+
+                elif line[1] == "obj":
+                    if len(line) > 4:
+                        obj_type = line[4]
+                        # sometimes objects have $ arguments in them as well
+                        obj_type = self.__resolve_object_args(
+                            obj_args=[obj_type],
                             graph_args=graph_args,
-                            pd_path=pd_path
-                        )
-                        if gop:
-                            assert isinstance(g, Graph)
-                            graphs.append(g)
-
-                elif line[0] == "#X":
-                    if line[1] == "coords":
-                        try:
-                            if int(line[8]) > 0:
-                                # canvas is active
-                                gop = True
-                                gop_start = Coords(x=int(line[9]), y=int(line[10]))
-                                gop_size = Size(x=int(line[6]), y=int(line[7]))
-                        except IndexError:
-                            continue
-
-                    elif line[1] == "restore":
-                        if gop:
-                            objects = self.filter_invisible_objects(objects, gop_start, gop_size)
-                            graphs = self.filter_invisible_graphs(graphs, gop_start, gop_size)
-                            self.object_counter["graph"] += 1
-
-                            return Graph(
-                                id=f"graph{self.object_counter['graph']}",
-                                position=Coords(
-                                    x=int(line[2]),
-                                    y=int(line[3])
-                                ),
-                                gop_start=gop_start,
-                                gop_size=gop_size,
-                                objects=objects,
-                                graphs=graphs
-                            ), gop
-                        else:
-                            return None, False
-
-                    elif line[1] == "text":
-                        x = self.add_comment(line)
-
-                    elif line[1] == "floatatom":
+                            is_root=is_root)[0]
                         obj_args = self.__resolve_object_args(
-                            obj_args=line[1:],
+                            obj_args=line[5:],
                             graph_args=graph_args,
                             is_root=is_root
                         )
 
                         # replace args with resolved args
-                        line = line[:1] + obj_args
-                        x = self.add_float(line)
+                        line = line[:5] + obj_args
 
-                    elif line[1] == "obj":
-                        if len(line) > 4:
-                            obj_type = line[4]
-                            # sometimes objects have $ arguments in them as well
-                            obj_type = self.__resolve_object_args(
-                                obj_args=[obj_type],
-                                graph_args=graph_args,
-                                is_root=is_root)[0]
-                            obj_args = self.__resolve_object_args(
-                                obj_args=line[5:],
-                                graph_args=graph_args,
-                                is_root=is_root
+                    abs_path = self.find_abstraction_path(pd_path.parent, obj_type)
+
+                    if abs_path is not None:
+                        g, gop = self.gui_from_file(abs_path, obj_args=obj_args, is_root=False)
+
+                        if gop:
+                            assert isinstance(g, Graph)
+                            # set object coordinates
+                            g.position = Coords(
+                                x=int(line[2]),
+                                y=int(line[3])
                             )
+                            objects.append(g)
 
-                            # replace args with resolved args
-                            line = line[:5] + obj_args
+                    if obj_type == "cnv":
+                        x = self.add_canvas(line)
+                    elif obj_type == "bng":
+                        x = self.add_bang(line)
+                    elif obj_type == "tgl":
+                        x = self.add_toggle(line)
+                    elif obj_type == "vradio" or obj_type == "hradio":
+                        x = self.add_radio(line)
+                    elif obj_type == "vsl" or obj_type == "hsl":
+                        x = self.add_slider(line)
+                    elif obj_type == "knob" or obj_type == "else/knob":
+                        x = self.add_knob(line)
+                    elif obj_type == "nbx":
+                        x = self.add_number(line)
+                    elif obj_type == "popmenu" or obj_type == "else/popmenu":
+                        x = self.add_popmenu(line)
 
-                        abs_path = self.find_abstraction_path(pd_path.parent, obj_type)
-
-                        if abs_path is not None:
-                            g, gop = self.gui_from_file(abs_path, obj_args=obj_args, is_root=False)
-
-                            if gop:
-                                assert isinstance(g, Graph)
-                                # set object coordinates
-                                g.position = Coords(
-                                    x=int(line[2]),
-                                    y=int(line[3])
-                                )
-                                graphs.append(g)
-
-                        if obj_type == "cnv":
-                            x = self.add_canvas(line)
-                        elif obj_type == "bng":
-                            x = self.add_bang(line)
-                        elif obj_type == "tgl":
-                            x = self.add_toggle(line)
-                        elif obj_type == "vradio" or obj_type == "hradio":
-                            x = self.add_radio(line)
-                        elif obj_type == "vsl" or obj_type == "hsl":
-                            x = self.add_slider(line)
-                        elif obj_type == "knob" or obj_type == "else/knob":
-                            x = self.add_knob(line)
-                        elif obj_type == "nbx":
-                            x = self.add_number(line)
-                        elif obj_type == "popmenu" or obj_type == "else/popmenu":
-                            x = self.add_popmenu(line)
-
-                    if x is not None:
-                        objects.append(x)
-                        x = None
-
-        except Exception as e:
-            raise e
+                if x is not None:
+                    objects.append(x)
+                    x = None
 
         if is_root:
             line = self.split_line(canvas_line)
@@ -204,16 +220,13 @@ class PdGUIParser(PdParser):
             )
 
             objects = self.filter_invisible_objects(objects, gop_start, gop_size)
-            graphs = self.filter_invisible_graphs(graphs, gop_start, gop_size)
 
             return GraphRoot(
                 size=gop_size,
                 objects=objects,
-                graphs=graphs
             ), gop
         else:
             objects = self.filter_invisible_objects(objects, gop_start, gop_size)
-            graphs = self.filter_invisible_graphs(graphs, gop_start, gop_size)
             self.object_counter["graph"] += 1
 
             return Graph(
@@ -223,9 +236,8 @@ class PdGUIParser(PdParser):
                     y=int(line[3])
                 ),
                 gop_start=gop_start,
-                gop_size=gop_size,
-                objects=objects,
-                graphs=graphs
+                size=gop_size,
+                objects=objects
             ), gop
 
     @classmethod
@@ -240,6 +252,9 @@ class PdGUIParser(PdParser):
         gop_max_x = gop_start.x + gop_size.x
 
         for obj in objects:
+            if isinstance(obj, Graph) and cls.graph_is_empty(obj):
+                continue
+
             obj_min_y = obj.position.y
             obj_max_y = obj.position.y + obj.size.y
             obj_min_x = obj.position.x
@@ -254,55 +269,20 @@ class PdGUIParser(PdParser):
         return filtered_objects
 
     @classmethod
-    def filter_invisible_graphs(
-        cls,
-        graphs: list[Graph],
-        gop_start: Coords,
-        gop_size: Size
-    ) -> list[Graph]:
-        filtered_graphs: list[Graph] = []
-        gop_max_y = gop_start.y + gop_size.y
-        gop_max_x = gop_start.x + gop_size.x
-
-        for g in graphs:
-            # skip empty graphs
-            if cls.graph_is_empty(g):
-                continue
-
-            g_min_y = g.position.y
-            g_max_y = g.position.y + g.gop_size.y
-            g_min_x = g.position.x
-            g_max_x = g.position.x + g.gop_size.x
-
-            # check if graph is overlapping with gop
-            if ((g_min_y < gop_max_y) or (g_min_x < gop_max_x)) and \
-                    ((g_max_y > gop_start.y) and (g_max_x > gop_start.x)) and \
-                    ((g_min_y < gop_max_y) and (g_min_x < gop_max_x)):
-                filtered_graphs.append(g)
-
-        return filtered_graphs
-
-    @classmethod
     def graph_is_empty(cls, graph: Graph) -> bool:
-        """ A graph is considered empty when it doesn't have any objects
-            and all of it's child graphs are also empty.
+        """ A graph is considered empty when it doesn't have any UI objects
+            or of it's child graphs are empty.
         """
-        g_empty: list[bool] = []
-
-        for g in graph.graphs:
-            g_empty.append(cls.graph_is_empty(g))
-
-        return len(graph.objects) == 0 and (
-            (len(g_empty) and all(g_empty)) or len(graph.graphs) == 0
-        )
+        return len(graph.objects) == 0 or \
+            all(isinstance(o, Graph) and cls.graph_is_empty(o) for o in graph.objects)
 
     @classmethod
-    def filter_params(cls, param_recv: str, param_send: str) -> tuple[Optional[str], bool]:
+    def filter_params(cls, param_recv: str, param_send: str) -> tuple[str | None, bool]:
         """ Only allow external parameters.
             Returns (identifier, is_send).
         """
 
-        def externed(param: str) -> Optional[str]:
+        def externed(param: str) -> str | None:
             if "@hv_param" in param or "@hv_event" in param:
                 return param.split()[0]
             else:
@@ -354,6 +334,12 @@ class PdGUIParser(PdParser):
             resolved_obj_args[i] = a
         return resolved_obj_args
 
+    @staticmethod
+    def _pd_font_width(font_height: int) -> int:
+        """Interpolate Pd's char width for a non-standard font size."""
+        size = min(PD_FONT_METRICS, key=lambda s: abs(s - font_height))
+        return max(1, round(PD_FONT_METRICS[size] * font_height / size))
+
     def add_canvas(self, line: list[str]) -> Canvas:
         self.object_counter["canvas"] += 1
 
@@ -383,7 +369,7 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_bang(cls, line: list[str]) -> Optional[Bang]:
+    def add_bang(cls, line: list[str]) -> Bang | None:
         param, send = cls.filter_params(line[10], line[9])
         if param is None:
             return None
@@ -417,7 +403,7 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_toggle(cls, line: list[str]) -> Optional[Toggle]:
+    def add_toggle(cls, line: list[str]) -> Toggle | None:
         param, send = cls.filter_params(line[8], line[7])
         if param is None:
             return None
@@ -451,14 +437,14 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_radio(cls, line: list[str]) -> Optional[Union[VRadio, HRadio]]:
+    def add_radio(cls, line: list[str]) -> VRadio | HRadio | None:
         param, send = cls.filter_params(line[10], line[9])
         if param is None:
             return None
 
         radio_type = line[4]
 
-        radio_obj: dict[str, type[Union[VRadio, HRadio]]] = {
+        radio_obj: dict[str, type[VRadio | HRadio]] = {
             "vradio": VRadio,
             "hradio": HRadio
         }
@@ -492,12 +478,12 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_slider(cls, line: list[str]) -> Optional[Union[VSlider, HSlider]]:
+    def add_slider(cls, line: list[str]) -> VSlider | HSlider | None:
         param, send = cls.filter_params(line[12], line[11])
         if param is None:
             return None
 
-        slider: dict[str, type[Union[VSlider, HSlider]]] = {
+        slider: dict[str, type[VSlider | HSlider]] = {
             "vsl": VSlider,
             "hsl": HSlider
         }
@@ -534,7 +520,7 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_knob(cls, line: list[str]) -> Optional[Knob]:
+    def add_knob(cls, line: list[str]) -> Knob | None:
         param, send = cls.filter_params(line[11], line[10])
         if param is None:
             return None
@@ -582,14 +568,19 @@ class PdGUIParser(PdParser):
             square=bool(int(line[15])),
             arc_color=Color(line[13]),
             arc_start=float(line[23]),
-            arc_show=bool(int(line[19]))
+            arc_show=bool(int(line[19])),
+            transparent=bool(int(line[35])) if len(line) > 35 else False
         )
 
     @classmethod
-    def add_number(cls, line: list[str]) -> Optional[Number]:
+    def add_number(cls, line: list[str]) -> Number | None:
         param, send = cls.filter_params(line[12], line[11])
         if param is None:
             return None
+
+        num_chars = int(line[5])
+        if num_chars <= 0 or num_chars > 500:
+            num_chars = 4
 
         label = Label(
             text=line[13],
@@ -611,6 +602,7 @@ class PdGUIParser(PdParser):
                 x=int(line[5])*int(line[17])+8,
                 y=int(line[6])
             ),
+            width=num_chars,
             parameter=param,
             send=send,
             label=label,
@@ -652,12 +644,16 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_float(cls, line: list[str]) -> Optional[Float]:
+    def add_float(cls, line: list[str]) -> Float | None:
         param, send = cls.filter_params(line[9], line[10])
         if param is None:
             return None
 
-        font_height = int(line[11]) if line[11] != "0" else 8
+        font_height = int(line[11]) or PD_DEFAULT_FONT_SIZE
+
+        num_chars = int(line[4])
+        if num_chars <= 0 or num_chars > 500:
+            num_chars = 4
 
         return Float(
             position=Coords(
@@ -665,9 +661,10 @@ class PdGUIParser(PdParser):
                 y=int(line[3])
             ),
             size=Size(
-                x=int(line[4]) * (font_height - 4),
-                y=font_height
+                x=num_chars * cls._pd_font_width(font_height) + 3,
+                y=font_height + 7
             ),
+            width=num_chars,
             parameter=param,
             send=send,
             label_text=line[8] if line[8] != "-" else "",
@@ -678,7 +675,7 @@ class PdGUIParser(PdParser):
         )
 
     @classmethod
-    def add_popmenu(cls, line: list[str]) -> Optional[Popmenu]:
+    def add_popmenu(cls, line: list[str]) -> Popmenu | None:
         param, send = cls.filter_params(line[11], line[12])
         if param is None:
             return None

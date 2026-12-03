@@ -22,9 +22,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
+        # limit tox version due to CI breakage
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install -U tox tox-gh-actions poetry
+          pip install -U "tox<4.67.14" tox-gh-actions poetry
       - name: Run tox
         run: tox
 
@@ -43,9 +44,10 @@ jobs:
         with:
           python-version: 3.13
       - name: Install dependencies
+        # limit tox version due to CI breakage
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          pip install -U tox tox-gh-actions poetry
+          pip install -U "tox<4.67.14" tox-gh-actions poetry
       - name: Run tox
         run: tox
 

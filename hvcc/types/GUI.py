@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 from enum import IntEnum
-from typing import Literal, Optional, Union
+from typing import Literal
 
 from pydantic import BaseModel
 from pydantic_extra_types.color import Color
@@ -68,18 +68,18 @@ class Label(BaseModel):
 class Comment(BaseUI):
     type: Literal["comment"] = "comment"
     text: str
-    width: Optional[int] = 0
+    width: int | None = 0
 
 
 class Canvas(BaseUI):
     type: Literal["canvas"] = "canvas"
-    label: Optional[Label] = None
+    label: Label | None = None
     bg_color: Color
 
 
 class Bang(BaseParam):
     type: Literal["bang"] = "bang"
-    label: Optional[Label] = None
+    label: Label | None = None
     flash_time: int
     fg_color: Color
     bg_color: Color
@@ -87,14 +87,14 @@ class Bang(BaseParam):
 
 class Toggle(BaseParam):
     type: Literal["toggle"] = "toggle"
-    label: Optional[Label] = None
+    label: Label | None = None
     fg_color: Color
     bg_color: Color
     non_zero: float
 
 
 class Radio(BaseParam):
-    label: Optional[Label] = None
+    label: Label | None = None
     fg_color: Color
     bg_color: Color
     options: int
@@ -109,7 +109,7 @@ class HRadio(Radio):
 
 
 class Slider(BaseParam):
-    label: Optional[Label] = None
+    label: Label | None = None
     min: float
     max: float
     fg_color: Color
@@ -149,11 +149,13 @@ class Knob(BaseParam):
     arc_color: Color
     arc_start: float
     arc_show: bool
+    transparent: bool
 
 
 class Number(BaseParam):
     type: Literal["number"] = "number"
-    label: Optional[Label] = None
+    label: Label | None = None
+    width: int
     fg_color: Color
     bg_color: Color
     log_mode: bool
@@ -164,6 +166,7 @@ class Number(BaseParam):
 
 class Float(BaseParam):
     type: Literal["float"] = "float"
+    width: int
     font_height: int
     label_text: str
     label_pos: LabelPos
@@ -180,33 +183,32 @@ class Popmenu(BaseParam):
     options: list[str]
 
 
-GUIObjects = Union[Bang, Toggle, Radio, Slider, Knob, Number, Float, Comment, Canvas, Popmenu]
-
-
-class Theme(BaseModel):
-    obj_corner_radius: Optional[float] = None
-    cnv_color: Optional[Color] = None
-    cnv_txt_color: Optional[Color] = None
-    io_color: Optional[Color] = None
-    bg_color: Optional[Color] = None
-    sel_color: Optional[Color] = None
-    com_txt_color: Optional[Color] = None
-    out_color: Optional[Color] = None
-
-
-class GraphBase(BaseModel):
-    id: str = "mainPatch"
-    objects: list[GUIObjects]
-    graphs: list["Graph"]
-
-
-class Graph(GraphBase):
+class Graph(BaseUI):
+    type: Literal["graph"] = "graph"
     position: Coords
     gop_start: Coords
-    gop_size: Size
-
-
-class GraphRoot(GraphBase):
     size: Size
-    theme: Optional[Theme] = Theme()
+    objects: list['GUIObjects']
+
+
+GUIObjects = Bang | Toggle | Radio | Slider | Knob | Number | Float | Comment | Canvas | Popmenu | Graph
+
+Graph.model_rebuild()
+
+class Theme(BaseModel):
+    obj_corner_radius: float | None = None
+    cnv_color: Color | None = None
+    cnv_txt_color: Color | None = None
+    io_color: Color | None = None
+    bg_color: Color | None = None
+    sel_color: Color | None = None
+    com_txt_color: Color | None = None
+    out_color: Color | None = None
+
+
+class GraphRoot(BaseModel):
+    id: str = "mainPatch"
+    size: Size
+    theme: Theme | None = Theme()
     version: str = VERSION
+    objects: list[GUIObjects]

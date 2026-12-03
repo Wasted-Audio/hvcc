@@ -146,6 +146,7 @@
     {{object.parameter}}->setJumpOnClick({{object.jump|lower}});
     {{object.parameter}}->setDiscrete({{object.discrete|lower}});
     {{object.parameter}}->setUsingLogScale(PDKnobEventHandler::LogMode::{{object.log_mode|upper}});
+    {{object.parameter}}->setTransparent({{object.transparent|lower}});
     {{object.parameter}}->setColors(
         {%- if meta.ui_theme_set is sameas true and meta.ui_theme is not none and meta.ui_themes[meta.ui_theme].bg_color is not none and meta.ui_themes[meta.ui_theme].cnvTextColor is not none and meta.ui_themes[meta.ui_theme].io_color is not none %}
         Colors::bgColor,
@@ -169,6 +170,7 @@
     {{object.parameter}}->setRange({{object.min}}f, {{object.max}}f);
     {{object.parameter}}->setUsingLogScale({{object.log_mode|lower}});
     {{object.parameter}}->setLogarithmicHeight({{object.log_height}});
+    {{object.parameter}}->setNumChars({{object.width}});
         {%- for k, v in receivers + senders %}
             {%- if v.display == object.parameter %}
     {{object.parameter}}->setDefault({{v.attributes.default}}f);
@@ -190,9 +192,10 @@
     // float
     {{object.parameter}} = new PDFloat({{parent}}, this);
     {{object.parameter}}->setId(k{{object.parameter|capitalize}});
-    {{object.parameter}}->setSize({{object.size.x}} * scaleFactor, ({{object.size.y}} * 1.5f) * scaleFactor);
+    {{object.parameter}}->setSize({{object.size.x}} * scaleFactor, {{object.size.y}} * scaleFactor);
     {{object.parameter}}->setAbsolutePos({{object.position.x}} * scaleFactor, {{object.position.y}} * scaleFactor);
     {{object.parameter}}->setRange({{object.min}}f, {{object.max}}f);
+    {{object.parameter}}->setNumChars({{object.width}});
         {%- for k, v in receivers + senders %}
             {%- if v.display == object.parameter %}
     {{object.parameter}}->setDefault({{v.attributes.default}}f);

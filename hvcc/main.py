@@ -18,11 +18,10 @@ import argparse
 import json
 import sys
 import time
-
 from pathlib import Path
 
-from hvcc.version import VERSION
 from hvcc.compiler import compile_dataflow
+from hvcc.version import VERSION
 
 
 class Colours:
@@ -113,7 +112,7 @@ def main() -> bool:
         in_path=in_path,
         out_dir=Path(args.out_dir) if args.out_dir is not None else in_path.parent,
         patch_name=args.name,
-        patch_meta_file=Path(args.meta) if args.meta is not None else Path(),
+        patch_meta_file=Path(args.meta) if args.meta is not None else None,
         search_paths=[Path(path) for path in args.search_paths],
         generators=args.gen,
         ext_generators=args.ext_gen,
