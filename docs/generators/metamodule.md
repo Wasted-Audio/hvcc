@@ -102,7 +102,7 @@ Object positions are in pixel position relative to the top-left of the panel and
 
 When only the optional `panel.color` is set, using either hexadecimal or an RGB tuple values, this will set the color of the generated panel.
 
-An additional `plugin/screenshot.png` will be generated based on the panel, assets and their positions.
+An additional `metaplugin/screenshot.png` will be generated based on the panel, assets and their positions.
 
 ## Building
 
@@ -123,10 +123,10 @@ cmake --build build
 This should result in a successful build:
 
 ```sh
-copy from `<plugin_name>-debug.so' [elf32-littlearm] to `<output_dir>/build/plugin/<plugin_name>.so' [elf32-littlearm]
+copy from `<plugin_name>-debug.so' [elf32-littlearm] to `<output_dir>/build/metaplugin/<plugin_name>.so' [elf32-littlearm]
    text	   data	    bss	    dec	    hex	filename
-  48336	   1776	   2164	  52276	   cc34	<output_dir>/build/plugin/<plugin_name>.so
-Checking if symbols in <output_dir>/build/plugin/<plugin_name>.so would be resolved
+  48336	   1776	   2164	  52276	   cc34	<output_dir>/build/metaplugin/<plugin_name>.so
+Checking if symbols in <output_dir>/build/metaplugin/<plugin_name>.so would be resolved
 All symbols found!
 ------------------
 Creating plugin at <output_dir>/metamodule-plugins/<plugin_name>.mmplugin

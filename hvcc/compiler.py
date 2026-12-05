@@ -17,7 +17,6 @@
 import importlib
 import inspect
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -58,14 +57,15 @@ def add_error(
 ) -> CompilerResults:
     if "hvcc" in results.root:
         results.root["hvcc"].notifs.errors.append(CompilerMsg(message=error))
+        results.root["hvcc"].notifs.has_error = True
     else:
         results.root["hvcc"] = CompilerResp(
-                                stage="hvcc",
-                                notifs=CompilerNotif(
-                                    has_error=True,
-                                    errors=[CompilerMsg(message=error)]
-                                )
-                            )
+            stage="hvcc",
+            notifs=CompilerNotif(
+                has_error=True,
+                errors=[CompilerMsg(message=error)]
+            )
+        )
     return results
 
 
@@ -239,20 +239,20 @@ def compile_dataflow(
 
     # basic error checking on input
     if in_path.is_file():
-        if not str(in_path).endswith(".pd"):
+        if in_path.suffix != ".pd":
             return add_error(results, "Can only process Pd files.")
     elif in_path.is_dir():
-        if not os.path.basename("c"):
-            return add_error(results, "Can only process c directories.")
+        return add_error(results, "Directory input is not supported; pass a .pd file.")
     else:
         return add_error(results, f"Unknown input path {in_path}")
 
     # meta-data file
-    if patch_meta_file is not None and patch_meta_file.is_file():
+    if patch_meta_file is not None:
+        if not patch_meta_file.is_file():
+            return add_error(results, f"Patch metadata file {patch_meta_file} not found.")
         with open(patch_meta_file) as json_file:
             try:
-                patch_meta_json = json.load(json_file)
-                patch_meta = Meta(**patch_meta_json)
+                patch_meta = Meta(**json.load(json_file))
             except (ValueError, TypeError) as e:
                 return add_error(results, f"Invalid patch metadata in {patch_meta_file}: {e}")
 
@@ -280,7 +280,7 @@ def compile_dataflow(
             verbose=verbose)
 
     # check for errors
-    response: CompilerResp = next(iter(results.root.values()))
+    response: CompilerResp = results.root["pd2hv"]
 
     if response.notifs.has_error:
         return results

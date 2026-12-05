@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "hvcc"
-version = "0.17.3"
+version = "0.18.0"
 description = "`hvcc` is a python-based dataflow audio programming language compiler that generates C/C++ code and a variety of specific framework wrappers."
 authors = ["Enzien Audio, Wasted Audio"]
 license = "GPLv3"
@@ -30,7 +30,7 @@ Jinja2 = ">=2.11"
 pydantic = ">=2.9.1"
 pydantic-extra-types = "^2.10.6"
 arpeggio = "^2.0.2"
-pillow = "12.3.0"
+pillow = "12.3.0"  # 13.x breaks py310 compat
 
 [tool.poetry.group.dev.dependencies]
 numpy = "^2.0.1"
