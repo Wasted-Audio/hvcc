@@ -1,5 +1,15 @@
 cmake_minimum_required(VERSION 3.22)
-include({{meta.sdk_path if meta.sdk_path is not none else '../'}}metamodule-plugin-sdk/plugin.cmake)
+if(NOT "${METAMODULE_SDK_DIR}" STREQUAL "")
+    message("METAMODULE_SDK_DIR set by CMake variable ${METAMODULE_SDK_DIR}")
+elseif (DEFINED ENV{METAMODULE_SDK_DIR})
+    set(METAMODULE_SDK_DIR "$ENV{METAMODULE_SDK_DIR}")
+    message("METAMODULE_SDK_DIR set by environment variable ${METAMODULE_SDK_DIR}")
+else()
+    set(METAMODULE_SDK_DIR "{{meta.sdk_path if meta.sdk_path is not none else '${CMAKE_CURRENT_LIST_DIR}/../'}}metamodule-plugin-sdk")
+    message("METAMODULE_SDK_DIR set to default: ${METAMODULE_SDK_DIR}")
+endif()
+
+include(${METAMODULE_SDK_DIR}/plugin.cmake)
 
 project({{ name }}
     VERSION {{ meta.version }}
@@ -7,4 +17,4 @@ project({{ name }}
     LANGUAGES C CXX ASM
 )
 
-add_subdirectory(plugin)
+add_subdirectory(metaplugin)

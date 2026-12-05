@@ -11,6 +11,9 @@ from hvcc.interpreters.pd2hv.PdParser import PdParser
 
 
 def test_faustgen_patch(tmp_path: Path):
+    """ Test parsing of faustgen2~ objects with different patch argument formats.
+    """
+
     faust_patch = tmp_path / "gain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
     faust_patch.write_text(
@@ -38,6 +41,46 @@ def test_faustgen_patch(tmp_path: Path):
     pd_path.write_text(
         """#N canvas 827 239 734 565 12;
 #X obj 86 129 faustgen2~ gain;
+""")
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert not notices.has_error
+    assert not notices.errors
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.type == "__faustgen2~"
+    assert obj.args["faustpatch"] == str(faust_name)
+
+    # faust patch as object name
+    pd_path = tmp_path / "faust_patch_name.pd"
+    pd_path.write_text(
+        """#N canvas 827 239 734 565 12;
+#X obj 86 129 gain~;
+""")
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert not notices.has_error
+    assert not notices.errors
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.type == "__faustgen2~"
+    assert obj.args["faustpatch"] == str(faust_name)
+
+    # faust patch as object name in sub-path
+    faust_patch = tmp_path / "examples" / "gain.dsp"
+    faust_patch.parent.mkdir(parents=True, exist_ok=True)
+    faust_name = faust_patch.parent / faust_patch.stem
+    faust_patch.write_text(
+        """process = _;"""
+    )
+    pd_path = tmp_path / "faust_patch_name.pd"
+    pd_path.write_text(
+        """#N canvas 827 239 734 565 12;
+#X obj 86 129 examples/gain~;
 """)
 
     graph = PdParser().graph_from_file(pd_path)

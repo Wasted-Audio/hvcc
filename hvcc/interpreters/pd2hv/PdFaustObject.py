@@ -24,7 +24,8 @@ from .PdObject import PdObject
 class PdFaustObject(PdObject):
     """
     Limitations (compared to faustgen2~):
-    - requires patch name (without extension) as argument
+    - no recompilation
+    - no compile settings arguments
     """
 
     def __init__(
