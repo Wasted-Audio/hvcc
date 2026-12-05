@@ -1,6 +1,13 @@
 CHANGELOG
 =====
 
+Next Release
+-----
+
+Bugfixes:
+
+* OWL: build patches whose parameters have no default value (`[r Channel-A]`): no `HV_DEFAULT_CHANNEL_*` and no initial `setParameterValue()` for them
+
 0.18.0
 -----
 
