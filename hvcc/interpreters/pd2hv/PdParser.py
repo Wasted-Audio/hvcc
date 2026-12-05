@@ -29,6 +29,7 @@ from .NotificationEnum import NotificationEnum
 from .PdAudioIoObject import PdAudioIoObject  # adc~/dac~
 from .PdBinopObject import PdBinopObject  # binary arithmatic operators
 from .PdExprObject import PdExprObject  # expr/expr~
+from .PdFaustObject import PdFaustObject  # faustgen2~
 from .PdGraph import PdGraph  # canvas
 from .PdLetObject import PdLetObject  # inlet/inlet~/outlet/outlet~
 from .PdLibSignalGraph import PdLibSignalGraph  # pd/lib abstraction connection checks
@@ -545,6 +546,14 @@ class PdParser:
                                 obj_args=[float(obj_type)],
                                 pos_x=int(line[2]), pos_y=int(line[3]))
 
+                        # is this a local faust patch referenced by its name?
+                        elif (pd_path.parent / f"{obj_type.strip('~')}.dsp").exists():
+                            self.obj_counter["faustgen2~"] += 1
+                            obj_class = self.__PD_CLASSES["faustgen2~"]
+                            x = obj_class(
+                                "faustgen2~",
+                                [obj_type.strip('~')],
+                                pos_x=int(line[2]), pos_y=int(line[3]))
                         else:
                             g.add_error(
                                 f"Don't know how to parse object \"{obj_type}\". Is it an "
@@ -798,6 +807,7 @@ class PdParser:
         "dac~": PdAudioIoObject,
         "expr": PdExprObject,
         "expr~": PdExprObject,
+        "faustgen2~": PdFaustObject,
         "inlet": PdLetObject,
         "inlet~": PdLetObject,
         "outlet": PdLetObject,

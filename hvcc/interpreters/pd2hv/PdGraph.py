@@ -201,6 +201,7 @@ class PdGraph(PdObject):
         if any((n.enum != NotificationEnum.ERROR_EXCEPTION) for n in notices.errors):
             notices.errors = [n for n in notices.errors if n.enum != NotificationEnum.ERROR_EXCEPTION]
 
+        notices.has_error = len(notices.errors) > 0
         return notices
 
     def get_graph_heirarchy(self) -> list:
