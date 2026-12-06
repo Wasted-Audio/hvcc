@@ -32,12 +32,7 @@ class PdSendObject(PdExternObject):
         assert obj_type in {"s", "send", "s~", "send~", "throw~"}
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
-        self.__send_name = ""
-
         try:
-            # send objects don't necessarily need to have a name
-            self.__send_name = self.obj_args[0]
-
             # only extern control rate sends
             if obj_type in {"s", "send"}:
                 if self.obj_args[1] == "@hv_param":
@@ -47,7 +42,7 @@ class PdSendObject(PdExternObject):
         except IndexError:
             pass
 
-        self.parse_extern_args(self.__send_name)
+        self.parse_extern_args()
 
     def validate_configuration(self) -> None:
         if len(self.obj_args) == 0:
@@ -79,9 +74,9 @@ class PdSendObject(PdExternObject):
         return Heavy(
             type="send",
             args={
-                "name": f"{names[self.obj_type]}{self.__send_name}",
+                "name": f"{names[self.obj_type]}{self._name}",
                 "extern": self._extern_type,
-                "attributes": self._attributes,
+                "attributes": self.attributes,
             },
             properties=HvPos(x=self.pos_x, y=self.pos_y),
             annotations={

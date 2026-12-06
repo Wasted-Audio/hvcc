@@ -34,16 +34,11 @@ class PdReceiveObject(PdExternObject):
         assert obj_type in {"r", "r~", "receive", "receive~", "catch~"}
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
-        self.__receiver_name = ""
         self.__priority = None  # priority is not set
-
-        PdReceiveObject.__INSTANCE_COUNTER += 1
-        self.__instance = PdReceiveObject.__INSTANCE_COUNTER
+        self.__INSTANCE_COUNTER += 1
+        self.__instance = self.__INSTANCE_COUNTER
 
         try:
-            # receive objects don't necessarily need to have a name
-            self.__receiver_name = self.obj_args[0]
-
             # only extern control rate receivers
             if obj_type in ("r", "receive"):
                 # NOTE(mhroth): the second argument is _either_ externing the receiver or setting the priority
@@ -57,7 +52,7 @@ class PdReceiveObject(PdExternObject):
         except (IndexError, ValueError):
             pass
 
-        self.parse_extern_args(self.__receiver_name)
+        self.parse_extern_args()
 
     def validate_configuration(self) -> None:
         if self.obj_type in ("r~", "receive~") and len(self._inlet_connections.get("0", [])) > 0:
@@ -76,15 +71,15 @@ class PdReceiveObject(PdExternObject):
         # NOTE(mhroth): we follow Pd's execution rule: deeper receivers fire first.
         # Receivers on the same level fire in the order of instantiation.
         if self.parent_graph is not None and \
-                ((self.__priority is None) or (self.__receiver_name == "__hv_init" and self.__priority == 0)):
+                ((self.__priority is None) or (self._name == "__hv_init" and self.__priority == 0)):
             self.__priority = (self.parent_graph.get_depth() * 1000) - self.__instance
 
         return Heavy(
             type="receive",
             args={
-                "name": f"{names[self.obj_type]}{self.__receiver_name}",
+                "name": f"{names[self.obj_type]}{self._name}",
                 "extern": self._extern_type,
-                "attributes": self._attributes,
+                "attributes": self.attributes,
                 "priority": self.__priority
             },
             properties=HvPos(x=self.pos_x, y=self.pos_y),
