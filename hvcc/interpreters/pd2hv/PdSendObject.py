@@ -60,7 +60,11 @@ class PdSendObject(PdObject):
                 }
                 self.__attributes["min"] = float(self.obj_args[2])
                 self.__attributes["max"] = float(self.obj_args[3])
-                self.__attributes["default"] = float(self.obj_args[4])
+                self.__attributes["default"] = (
+                    float(self.obj_args[4])
+                    if len(self.obj_args) > 4
+                    else self.__attributes["min"] + (self.__attributes["max"] - self.__attributes["min"]) / 2
+                )
                 self.__attributes["type"] = str(self.obj_args[5])
             except ValueError:
                 self.add_warning(
@@ -88,6 +92,10 @@ class PdSendObject(PdObject):
                 self.__extern_type = "param"  # make sure output code is generated
             except PdRawException as e:
                 self.add_error(str(e))
+
+    @property
+    def attributes(self) -> dict:
+        return self.__attributes
 
     def validate_configuration(self) -> None:
         if len(self.obj_args) == 0:

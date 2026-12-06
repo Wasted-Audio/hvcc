@@ -8,6 +8,7 @@ Bugfixes:
 
 * OWL: build patches whose parameters have no default value (`[r Channel-A]`): no `HV_DEFAULT_CHANNEL_*` and no initial `setParameterValue()` for them
 * `@raw` / `@owl`: a parameter without a default starts at the middle of its range, not at half its width (`@raw A 100 200` gave 50)
+* `@hv_param` send and receive objects without a default start at the middle of their range
 
 0.18.0
 -----

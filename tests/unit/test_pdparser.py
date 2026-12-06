@@ -1,6 +1,8 @@
 from pathlib import Path
 
 from hvcc.interpreters.pd2hv.PdParser import PdParser
+from hvcc.interpreters.pd2hv.PdReceiveObject import PdReceiveObject
+from hvcc.interpreters.pd2hv.PdSendObject import PdSendObject
 from hvcc.interpreters.pd2hv.PdTriggerObject import PdTriggerObject
 
 
@@ -109,3 +111,49 @@ def test_trigger_convert_args():
     assert convert_args(["symbol"]) == ["s"]
     assert convert_args(["bang"]) == ["b"]
     assert convert_args(["unknown"]) == ["unknown"]
+
+
+def test_receive_param():
+    receive_param = PdReceiveObject("receive", ["test", "@hv_param"])
+    assert receive_param.attributes["min"] == 0
+    assert receive_param.attributes["max"] == 1
+    assert receive_param.attributes["default"] == 0.5
+
+    receive_range = PdReceiveObject("receive", ["test", "@hv_param", "0", "2", "1"])
+    assert receive_range.attributes["min"] == 0
+    assert receive_range.attributes["max"] == 2
+    assert receive_range.attributes["default"] == 1
+
+    receive_range_default = PdReceiveObject("receive", ["test", "@hv_param", "0", "2"])
+    assert receive_range_default.attributes["min"] == 0
+    assert receive_range_default.attributes["max"] == 2
+    assert receive_range_default.attributes["default"] == 1
+
+    receiver = PdReceiveObject("receive", ["test", "@hv_param", "2", "0"])
+    notices = receiver.get_notices()
+    assert notices.has_error
+    assert "Default parameter value is less than the minimum" in notices.errors[0].message
+    assert "Default parameter value is greater than the maximum" in notices.errors[1].message
+
+
+def test_send_param():
+    send_param = PdSendObject("send", ["test", "@hv_param"])
+    assert send_param.attributes["min"] == 0
+    assert send_param.attributes["max"] == 1
+    assert send_param.attributes["default"] == 0.5
+
+    send_range = PdSendObject("send", ["test", "@hv_param", "0", "2", "1"])
+    assert send_range.attributes["min"] == 0
+    assert send_range.attributes["max"] == 2
+    assert send_range.attributes["default"] == 1
+
+    send_range_default = PdSendObject("send", ["test", "@hv_param", "0", "2"])
+    assert send_range_default.attributes["min"] == 0
+    assert send_range_default.attributes["max"] == 2
+    assert send_range_default.attributes["default"] == 1
+
+    send_invalid = PdSendObject("send", ["test", "@hv_param", "2", "0"])
+    notices = send_invalid.get_notices()
+    assert notices.has_error
+    assert "Default parameter value is less than the minimum" in notices.errors[0].message
+    assert "Default parameter value is greater than the maximum" in notices.errors[1].message
