@@ -2824,6 +2824,7 @@
 <p>Bugfixes:</p>
 <ul>
 <li>OWL: build patches whose parameters have no default value (<code>[r Channel-A]</code>): no <code>HV_DEFAULT_CHANNEL_*</code> and no initial <code>setParameterValue()</code> for them</li>
+<li><code>@raw</code> / <code>@owl</code>: a parameter without a default starts at the middle of its range, not at half its width (<code>@raw A 100 200</code> gave 50)</li>
 </ul>
 <h2 id="0180">0.18.0</h2>
 <p>Features:</p>
