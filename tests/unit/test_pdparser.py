@@ -1,6 +1,10 @@
 from pathlib import Path
 
+import pytest
+
 from hvcc.interpreters.pd2hv.PdParser import PdParser
+from hvcc.interpreters.pd2hv.PdReceiveObject import PdReceiveObject
+from hvcc.interpreters.pd2hv.PdSendObject import PdSendObject
 from hvcc.interpreters.pd2hv.PdTriggerObject import PdTriggerObject
 
 
@@ -109,3 +113,82 @@ def test_trigger_convert_args():
     assert convert_args(["symbol"]) == ["s"]
     assert convert_args(["bang"]) == ["b"]
     assert convert_args(["unknown"]) == ["unknown"]
+
+
+@pytest.mark.parametrize("cls, obj_type, prefix", [
+    (PdReceiveObject, "r", ""),
+    (PdReceiveObject, "r~", "sndrcv_sig_"),
+    (PdReceiveObject, "catch~", "thrwctch_sig_"),
+    (PdSendObject, "s", ""),
+    (PdSendObject, "s~", "sndrcv_sig_"),
+    (PdSendObject, "throw~", "thrwctch_sig_"),
+])
+def test_extern_name(cls, obj_type: str, prefix: str):
+    unnamed = cls(obj_type, [])
+    assert unnamed.to_hv().args["name"] == prefix
+
+    named = cls(obj_type, ["test"])
+    assert named.to_hv().args["name"] == f"{prefix}test"
+
+
+@pytest.mark.parametrize("cls, cls_name", [(PdReceiveObject, "receive"), (PdSendObject, "send")])
+def test_hv_param(cls: type[PdReceiveObject] | type[PdSendObject], cls_name: str):
+    # Correct usage
+    param = cls(cls_name, ["test", "@hv_param"])
+    notices = param.get_notices()
+    assert not notices.has_error
+    assert param.attributes["min"] == 0
+    assert param.attributes["max"] == 1
+    assert param.attributes["default"] == 0.5
+
+    range = cls(cls_name, ["test", "@hv_param", "0", "2", "1"])
+    notices = range.get_notices()
+    assert not notices.has_error
+    assert range.attributes["min"] == 0
+    assert range.attributes["max"] == 2
+    assert range.attributes["default"] == 1
+
+    range_default = cls(cls_name, ["test", "@hv_param", "0", "2"])
+    notices = range_default.get_notices()
+    assert not notices.has_error
+    assert range_default.attributes["min"] == 0
+    assert range_default.attributes["max"] == 2
+    assert range_default.attributes["default"] == 1
+
+    event = cls(cls_name, ["test", "@hv_event"])
+    assert isinstance(event.to_hv().args, dict)
+    assert event.to_hv().args["extern"] == "event"
+    notices = event.get_notices()
+    assert not notices.has_error
+    assert event.attributes == {}
+
+    typed = cls(cls_name, ["test", "@hv_param", "0", "2", "1", "int"])
+    notices = typed.get_notices()
+    assert not notices.has_error
+    assert typed.attributes["type"] == "int"
+
+    # Errors
+    only_min = cls(cls_name, ["test", "@hv_param", "10"])
+    notices = only_min.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+    assert "needs a minimum and a maximum value" in notices.errors[0].message
+    assert "Parameter test needs" in notices.errors[0].message
+
+    receiver = cls(cls_name, ["test", "@hv_param", "2", "0"])
+    notices = receiver.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+    assert "Minimum parameter value is greater than the maximum" in notices.errors[0].message
+
+    default_out_of_range = cls(cls_name, ["test", "@hv_param", "0", "2", "3"])
+    notices = default_out_of_range.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+    assert "Default parameter value is not within the valid range" in notices.errors[0].message
+
+    bad_value = cls(cls_name, ["test", "@hv_param", "0", "not_a_number"])
+    notices = bad_value.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+    assert "must be numbers" in notices.errors[0].message
