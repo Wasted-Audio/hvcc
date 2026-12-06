@@ -17,11 +17,10 @@
 
 from hvcc.types.Heavy import Heavy, HvPos
 
-from .PdObject import PdObject
-from .PdRaw import PdRawException, parse_pd_raw_args
+from .PdExternObject import PdExternObject
 
 
-class PdReceiveObject(PdObject):
+class PdReceiveObject(PdExternObject):
 
     __INSTANCE_COUNTER = 0
 
@@ -36,8 +35,6 @@ class PdReceiveObject(PdObject):
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
         self.__receiver_name = ""
-        self.__extern_type = None
-        self.__attributes: dict = {}
         self.__priority = None  # priority is not set
 
         PdReceiveObject.__INSTANCE_COUNTER += 1
@@ -52,70 +49,15 @@ class PdReceiveObject(PdObject):
                 # NOTE(mhroth): the second argument is _either_ externing the receiver or setting the priority
                 # This means that right now priority cannot be set on externed receivers
                 if self.obj_args[1] == "@hv_param":
-                    self.__extern_type = "param"
+                    self._extern_type = "param"
                 elif self.obj_args[1] == "@hv_event":
-                    self.__extern_type = "event"
+                    self._extern_type = "event"
                 elif int(self.obj_args[1]):
                     self.__priority = int(self.obj_args[1])
         except (IndexError, ValueError):
             pass
 
-        if self.__extern_type == "param":
-            self.__attributes = {
-                "min": 0.0,
-                "max": 1.0,
-                "default": 0.5,
-                "type": "float"
-            }
-            try:
-                min_ = float(self.obj_args[2])
-                max_ = float(self.obj_args[3])
-                default_ = (
-                    float(self.obj_args[4])
-                    if len(self.obj_args) > 4
-                    else min_ + (max_ - min_) / 2
-                )
-                type_ = str(self.obj_args[5]) if len(self.obj_args) > 5 else "float"
-            except IndexError:
-                if len(self.obj_args) > 2:
-                    self.add_error(
-                        f"Parameter {self.__receiver_name} needs a minimum and a maximum value: "
-                        "@hv_param <min> <max> [default] [type]."
-                    )
-                    self.__extern_type = None
-            except ValueError:
-                self.add_error(
-                    f"Minimum, maximum, and default values for Parameter {self.__receiver_name} must be numbers."
-                )
-                self.__extern_type = None
-            else:
-                self.__attributes.update({
-                    "min": min_,
-                    "max": max_,
-                    "default": default_,
-                    "type": type_
-                })
-
-                if min_ > max_:
-                    self.add_error("Minimum parameter value is greater than the maximum. "
-                                   f"Receiver will not be exported: {min_:g} > {max_:g}")
-                    self.__extern_type = None
-                elif not (min_ <= default_ <= max_):
-                    self.add_error("Default parameter value is not within the valid range. "
-                                   f"Receiver will not be exported: {default_:g} not in [{min_:g}, {max_:g}]")
-                    self.__extern_type = None
-
-        if '@raw' in self.obj_args or '@owl' in self.obj_args:  # TODO(dromer): deprecate @owl on next stable release
-            try:
-                pd_raw_args = parse_pd_raw_args(self.obj_args)
-                self.__attributes.update(pd_raw_args)
-                self.__extern_type = "param"  # make sure output code is generated
-            except PdRawException as e:
-                self.add_error(str(e))
-
-    @property
-    def attributes(self) -> dict:
-        return self.__attributes
+        self.parse_extern_args(self.__receiver_name)
 
     def validate_configuration(self) -> None:
         if self.obj_type in ("r~", "receive~") and len(self._inlet_connections.get("0", [])) > 0:
@@ -141,8 +83,8 @@ class PdReceiveObject(PdObject):
             type="receive",
             args={
                 "name": f"{names[self.obj_type]}{self.__receiver_name}",
-                "extern": self.__extern_type,
-                "attributes": self.__attributes,
+                "extern": self._extern_type,
+                "attributes": self._attributes,
                 "priority": self.__priority
             },
             properties=HvPos(x=self.pos_x, y=self.pos_y),
