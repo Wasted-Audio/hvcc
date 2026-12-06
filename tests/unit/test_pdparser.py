@@ -1,4 +1,5 @@
 from pathlib import Path
+import pytest
 
 from hvcc.interpreters.pd2hv.PdParser import PdParser
 from hvcc.interpreters.pd2hv.PdReceiveObject import PdReceiveObject
@@ -113,87 +114,51 @@ def test_trigger_convert_args():
     assert convert_args(["unknown"]) == ["unknown"]
 
 
-def test_receive_param():
-    receive_param = PdReceiveObject("receive", ["test", "@hv_param"])
-    assert receive_param.attributes["min"] == 0
-    assert receive_param.attributes["max"] == 1
-    assert receive_param.attributes["default"] == 0.5
-    notices = receive_param.get_notices()
+@pytest.mark.parametrize("cls, cls_name", [(PdReceiveObject, "receive"), (PdSendObject, "send")])
+def test_hv_param(cls: type[PdReceiveObject] | type[PdSendObject], cls_name: str):
+    # Correct usage
+    param = cls(cls_name, ["test", "@hv_param"])
+    notices = param.get_notices()
     assert not notices.has_error
+    assert param.attributes["min"] == 0
+    assert param.attributes["max"] == 1
+    assert param.attributes["default"] == 0.5
 
-    receive_range = PdReceiveObject("receive", ["test", "@hv_param", "0", "2", "1"])
-    assert receive_range.attributes["min"] == 0
-    assert receive_range.attributes["max"] == 2
-    assert receive_range.attributes["default"] == 1
+    range = cls(cls_name, ["test", "@hv_param", "0", "2", "1"])
+    notices = range.get_notices()
+    assert not notices.has_error
+    assert range.attributes["min"] == 0
+    assert range.attributes["max"] == 2
+    assert range.attributes["default"] == 1
 
-    receive_range_default = PdReceiveObject("receive", ["test", "@hv_param", "0", "2"])
-    assert receive_range_default.attributes["min"] == 0
-    assert receive_range_default.attributes["max"] == 2
-    assert receive_range_default.attributes["default"] == 1
+    range_default = cls(cls_name, ["test", "@hv_param", "0", "2"])
+    notices = range_default.get_notices()
+    assert not notices.has_error
+    assert range_default.attributes["min"] == 0
+    assert range_default.attributes["max"] == 2
+    assert range_default.attributes["default"] == 1
 
-    receive_only_min = PdReceiveObject("receive", ["test", "@hv_param", "10"])
-    notices = receive_only_min.get_notices()
+    # Errors
+    only_min = cls(cls_name, ["test", "@hv_param", "10"])
+    notices = only_min.get_notices()
     assert notices.has_error
     assert len(notices.errors) == 1
     assert "needs a minimum and a maximum value" in notices.errors[0].message
 
-    receiver = PdReceiveObject("receive", ["test", "@hv_param", "2", "0"])
+    receiver = cls(cls_name, ["test", "@hv_param", "2", "0"])
     notices = receiver.get_notices()
     assert notices.has_error
     assert len(notices.errors) == 1
     assert "Minimum parameter value is greater than the maximum" in notices.errors[0].message
 
-    receive_default_out_of_range = PdReceiveObject("receive", ["test", "@hv_param", "0", "2", "3"])
-    notices = receive_default_out_of_range.get_notices()
+    default_out_of_range = cls(cls_name, ["test", "@hv_param", "0", "2", "3"])
+    notices = default_out_of_range.get_notices()
     assert notices.has_error
     assert len(notices.errors) == 1
     assert "Default parameter value is not within the valid range" in notices.errors[0].message
 
-    receiver_bad_value = PdReceiveObject("receive", ["test", "@hv_param", "0", "not_a_number"])
-    notices = receiver_bad_value.get_notices()
-    assert notices.has_error
-    assert len(notices.errors) == 1
-    assert "must be numbers" in notices.errors[0].message
-
-
-def test_send_param():
-    send_param = PdSendObject("send", ["test", "@hv_param"])
-    assert send_param.attributes["min"] == 0
-    assert send_param.attributes["max"] == 1
-    assert send_param.attributes["default"] == 0.5
-    notices = send_param.get_notices()
-    assert not notices.has_error
-
-    send_range = PdSendObject("send", ["test", "@hv_param", "0", "2", "1"])
-    assert send_range.attributes["min"] == 0
-    assert send_range.attributes["max"] == 2
-    assert send_range.attributes["default"] == 1
-
-    send_range_default = PdSendObject("send", ["test", "@hv_param", "0", "2"])
-    assert send_range_default.attributes["min"] == 0
-    assert send_range_default.attributes["max"] == 2
-    assert send_range_default.attributes["default"] == 1
-
-    send_only_min = PdSendObject("send", ["test", "@hv_param", "10"])
-    notices = send_only_min.get_notices()
-    assert notices.has_error
-    assert len(notices.errors) == 1
-    assert "needs a minimum and a maximum value" in notices.errors[0].message
-
-    send_invalid = PdSendObject("send", ["test", "@hv_param", "2", "0"])
-    notices = send_invalid.get_notices()
-    assert notices.has_error
-    assert len(notices.errors) == 1
-    assert "Minimum parameter value is greater than the maximum" in notices.errors[0].message
-
-    send_default_out_of_range = PdSendObject("send", ["test", "@hv_param", "0", "2", "3"])
-    notices = send_default_out_of_range.get_notices()
-    assert notices.has_error
-    assert len(notices.errors) == 1
-    assert "Default parameter value is not within the valid range" in notices.errors[0].message
-
-    send_bad_value = PdSendObject("send", ["test", "@hv_param", "0", "not_a_number"])
-    notices = send_bad_value.get_notices()
+    bad_value = cls(cls_name, ["test", "@hv_param", "0", "not_a_number"])
+    notices = bad_value.get_notices()
     assert notices.has_error
     assert len(notices.errors) == 1
     assert "must be numbers" in notices.errors[0].message
