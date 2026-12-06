@@ -70,6 +70,6 @@ def parse_pd_raw_args(args: list) -> dict:
                 raise PdRawException(f"{raw_param} annotation is missing its value")
 
     if attrdict.get("default") is None:
-        attrdict["default"] = (attrdict["max"] - attrdict["min"]) / 2.0
+        attrdict["default"] = attrdict["min"] + (attrdict["max"] - attrdict["min"]) / 2.0
 
     return attrdict
