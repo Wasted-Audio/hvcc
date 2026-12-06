@@ -61,39 +61,49 @@ class PdReceiveObject(PdObject):
             pass
 
         if self.__extern_type == "param":
+            self.__attributes = {
+                "min": 0.0,
+                "max": 1.0,
+                "default": 0.5,
+                "type": "float"
+            }
             try:
-                self.__attributes = {
-                    "min": 0.0,
-                    "max": 1.0,
-                    "default": 0.5,
-                    "type": "float"
-                }
-                self.__attributes["min"] = float(self.obj_args[2])
-                self.__attributes["max"] = float(self.obj_args[3])
-                self.__attributes["default"] = (
+                min_ = float(self.obj_args[2])
+                max_ = float(self.obj_args[3])
+                default_ = (
                     float(self.obj_args[4])
                     if len(self.obj_args) > 4
-                    else self.__attributes["min"] + (self.__attributes["max"] - self.__attributes["min"]) / 2
+                    else min_ + (max_ - min_) / 2
                 )
-                self.__attributes["type"] = str(self.obj_args[5])
-            except ValueError:
-                self.add_warning(
-                    f"Minimum, maximum, and default values for Parameter {self.__receiver_name}  must be numbers.")
+                type_ = str(self.obj_args[5]) if len(self.obj_args) > 5 else "float"
             except IndexError:
-                pass
+                if len(self.obj_args) > 2:
+                    self.add_error(
+                        f"Parameter {self.__receiver_name} needs a minimum and a maximum value: "
+                        "@hv_param <min> <max> [default] [type]."
+                    )
+                    self.__extern_type = None
+            except ValueError:
+                self.add_error(
+                    f"Minimum, maximum, and default values for Parameter {self.__receiver_name} must be numbers."
+                )
+                self.__extern_type = None
+            else:
+                self.__attributes.update({
+                    "min": min_,
+                    "max": max_,
+                    "default": default_,
+                    "type": type_
+                })
 
-            if not (self.__attributes["min"] <= self.__attributes["default"]):
-                self.add_error("Default parameter value is less than the minimum. "
-                               "Receiver will not be exported: {0:g} < {1:g}".format(
-                                   self.__attributes["default"],
-                                   self.__attributes["min"]))
-                self.__extern_type = None
-            if not (self.__attributes["default"] <= self.__attributes["max"]):
-                self.add_error("Default parameter value is greater than the maximum. "
-                               "Receiver will not be exported: {0:g} > {1:g}".format(
-                                   self.__attributes["default"],
-                                   self.__attributes["max"]))
-                self.__extern_type = None
+                if min_ > max_:
+                    self.add_error("Minimum parameter value is greater than the maximum. "
+                                   f"Receiver will not be exported: {min_:g} > {max_:g}")
+                    self.__extern_type = None
+                elif not (min_ <= default_ <= max_):
+                    self.add_error("Default parameter value is not within the valid range. "
+                                   f"Receiver will not be exported: {default_:g} not in [{min_:g}, {max_:g}]")
+                    self.__extern_type = None
 
         if '@raw' in self.obj_args or '@owl' in self.obj_args:  # TODO(dromer): deprecate @owl on next stable release
             try:
