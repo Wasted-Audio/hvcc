@@ -1,5 +1,5 @@
-#ifndef _HEAVY_SIGNAL_FAUST_H_
-#define _HEAVY_SIGNAL_FAUST_H_
+#ifndef _HEAVY_SIGNAL_FAUST_{{id}}_H_
+#define _HEAVY_SIGNAL_FAUST_{{id}}_H_
 
 #include "HvHeavyInternal.h"
 #include "faustcode.h"
@@ -25,4 +25,4 @@ static inline void __hv_faust_{{id}}_f(SignalFaust *o, hv_bInf_t bIn, hv_bOutf_t
 } // extern "C"
 #endif
 
-#endif // _HEAVY_SIGNAL_PAUST_H_
+#endif // _HEAVY_SIGNAL_PAUST_{{id}}_H_

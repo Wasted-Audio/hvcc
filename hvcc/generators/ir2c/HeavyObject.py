@@ -38,11 +38,11 @@ class HeavyObject:
     })
 
     @classmethod
-    def get_C_struct(cls, obj_type: str = "") -> str:
+    def get_C_struct(cls, obj_type: str = "", obj_id: str = "") -> str:
         return cls.c_struct
 
     @classmethod
-    def get_preamble(cls, obj_type: str) -> str:
+    def get_preamble(cls, obj_type: str, obj_id: str = "") -> str:
         return cls.preamble
 
     @classmethod
@@ -60,7 +60,7 @@ class HeavyObject:
     @classmethod
     def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
         return ["{0} {1}_{2};".format(
-            cls.get_C_struct(obj_type),
+            cls.get_C_struct(obj_type, obj_id),
             cls.get_preamble(obj_type),
             obj_id)]
 
