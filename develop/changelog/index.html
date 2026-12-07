@@ -11,7 +11,7 @@
         <link rel="canonical" href="https://wasted-audio.github.io/hvcc/develop/changelog/">
       
       
-        <link rel="prev" href="../adr/ADR-008-Unified-GUI-Object-Order/">
+        <link rel="prev" href="../adr/ADR-009-Faust2Heavy-Initial-Support/">
       
       
         <link rel="next" href="../contributing/">
@@ -1801,6 +1801,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/ADR-009-Faust2Heavy-Initial-Support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Faust2Heavy Initial Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2821,6 +2849,10 @@
 
 <h1 id="changelog">CHANGELOG</h1>
 <h2 id="next-release">Next Release</h2>
+<p>Features:</p>
+<ul>
+<li>Allow <code>faustgen2~</code> object in <code>pd2hv</code> and <code>hv2ir</code> compiler stages. Will give an error in <code>ir2c</code></li>
+</ul>
 <p>Bugfixes:</p>
 <ul>
 <li>OWL: build patches whose parameters have no default value (<code>[r Channel-A]</code>): no <code>HV_DEFAULT_CHANNEL_*</code> and no initial <code>setParameterValue()</code> for them</li>
