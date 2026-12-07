@@ -1,3 +1,8 @@
+# Heavy Compiler Collection
+# Copyright (C) 2025 Wasted Audio
+#
+# SPDX-License-Identifier: GPL-3.0-only
+
 from pathlib import Path
 
 import pytest
@@ -99,7 +104,9 @@ def test_nam_path(tmp_path: Path):
 """)
 
     graph = PdParser().graph_from_file(pd_path)
-    assert not graph.get_notices().has_error
+    notices = graph.get_notices()
+    assert not notices.has_error
+    assert not notices.errors
 
     nam_object = graph.get_objects()[0].get_objects()[1]
     assert Path(nam_object.obj_dict["nam"]) == tmp_path / "test.nam"

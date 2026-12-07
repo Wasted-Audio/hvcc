@@ -4,6 +4,10 @@ CHANGELOG
 Next Release
 -----
 
+Features:
+
+* Allow `faustgen2~` object in `pd2hv` and `hv2ir` compiler stages. Will give an error in `ir2c`
+
 Bugfixes:
 
 * OWL: build patches whose parameters have no default value (`[r Channel-A]`): no `HV_DEFAULT_CHANNEL_*` and no initial `setParameterValue()` for them
