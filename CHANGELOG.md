@@ -14,6 +14,7 @@ Bugfixes:
 * `@raw` / `@owl`: a parameter without a default starts at the middle of its range, not at half its width (`@raw A 100 200` gave 50)
 * `@hv_param` send and receive objects without a default start at the middle of their range
 * `@hv_param` with a non-numeric value, or missing maximum, or reversed range now reports an error
+* `hv_string_to_hash()` reads the string with `memcpy()`: it read 4 bytes at a time through a `hv_uint32_t*`, which is undefined for strings that are not 4-byte aligned, and crashes where the compiler combines the reads into a multiple-word load (clang on Cortex-M)
 
 0.18.0
 -----
