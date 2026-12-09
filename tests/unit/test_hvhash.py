@@ -18,7 +18,8 @@ def test_diacritics_in_hash():
 
 
 def test_c_hash_unaligned(tmp_path):
-    """hv_string_to_hash() matches get_hash() for strings at any alignment, without undefined behaviour"""
+    """hv_string_to_hash() matches get_hash() for strings at any alignment and with non-ASCII last bytes,
+    without undefined behaviour"""
     import shutil
     import subprocess
     from pathlib import Path
@@ -29,7 +30,7 @@ def test_c_hash_unaligned(tmp_path):
     if cc is None:
         pytest.skip("no C compiler")
     static = Path(__file__).parents[2] / "hvcc" / "generators" / "ir2c" / "static"
-    names = ["a", "ab", "abc", "speed", "intensity", "feedback", "__hv_dpf_bpm", "sómething"]
+    names = ["a", "ab", "abc", "speed", "intensity", "feedback", "__hv_dpf_bpm", "sómething", "é", "café", "cafés"]
     main = tmp_path / "main.c"
     main.write_text("""
 #include <stdio.h>
@@ -48,7 +49,7 @@ int main(int argc, char **argv) {
 """)
     exe = tmp_path / "hash"
     subprocess.check_call([
-        cc, "-std=c11", "-O2", "-DHV_SIMD_NONE", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+        cc, "-std=c11", "-O2", "-fsigned-char", "-DHV_SIMD_NONE", "-fsanitize=undefined", "-fno-sanitize-recover=all",
         "-I", str(static), str(main), str(static / "HvUtils.c"), "-o", str(exe)])
     out = subprocess.check_output([str(exe), *names], text=True).split()
     expected = [f"{HeavyLangObject.get_hash(name):08x}" for name in names for _ in range(4)]

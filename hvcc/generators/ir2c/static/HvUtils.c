@@ -39,10 +39,13 @@ hv_uint32_t hv_string_to_hash(const char *str) {
     x ^= k;
     str += 4; len -= 4;
   }
+  // the last bytes as unsigned, as in HeavyLangObject.get_hash(): a signed char above 0x7f
+  // would sign-extend into the high bits
+  const hv_uint8_t *b = (const hv_uint8_t *) str;
   switch (len) {
-    case 3: x ^= (str[2] << 16);
-    case 2: x ^= (str[1] << 8);
-    case 1: x ^= str[0]; x *= n;
+    case 3: x ^= (b[2] << 16);
+    case 2: x ^= (b[1] << 8);
+    case 1: x ^= b[0]; x *= n;
     default: break;
   }
   x ^= (x >> 13);
