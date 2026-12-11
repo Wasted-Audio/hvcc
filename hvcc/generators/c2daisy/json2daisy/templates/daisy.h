@@ -301,6 +301,6 @@ struct Daisy{{ name|capitalize }} {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_{{name|upper}}_H__

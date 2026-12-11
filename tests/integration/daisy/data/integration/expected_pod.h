@@ -167,6 +167,6 @@ struct DaisyPod {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_POD_H__

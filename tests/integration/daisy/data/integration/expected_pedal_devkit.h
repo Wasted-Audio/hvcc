@@ -198,6 +198,6 @@ struct DaisyPedal_devkit {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_PEDAL_DEVKIT_H__

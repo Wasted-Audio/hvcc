@@ -229,6 +229,6 @@ struct DaisyEurorack_devkit {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_EURORACK_DEVKIT_H__
