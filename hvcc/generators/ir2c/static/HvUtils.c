@@ -29,11 +29,9 @@ hv_uint32_t hv_string_to_hash(const char *str) {
   hv_uint32_t x = len; // seed (0) ^ len
 
   while (len >= 4) {
-#if HV_EMSCRIPTEN
-    hv_uint32_t k = str[0] | (str[1] << 8) | (str[2] << 16) | (str[3] << 24);
-#else
-    hv_uint32_t k = *((hv_uint32_t *) str);
-#endif
+    // str need not be 4-byte aligned: copy rather than dereference a hv_uint32_t*
+    hv_uint32_t k;
+    hv_memcpy(&k, str, 4);
     k *= n;
     k ^= (k >> r);
     k *= n;
@@ -41,10 +39,13 @@ hv_uint32_t hv_string_to_hash(const char *str) {
     x ^= k;
     str += 4; len -= 4;
   }
+  // the last bytes as unsigned, as in HeavyLangObject.get_hash(): a signed char above 0x7f
+  // would sign-extend into the high bits
+  const hv_uint8_t *b = (const hv_uint8_t *) str;
   switch (len) {
-    case 3: x ^= (str[2] << 16);
-    case 2: x ^= (str[1] << 8);
-    case 1: x ^= str[0]; x *= n;
+    case 3: x ^= (b[2] << 16);
+    case 2: x ^= (b[1] << 8);
+    case 1: x ^= b[0]; x *= n;
     default: break;
   }
   x ^= (x >> 13);
