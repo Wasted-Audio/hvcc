@@ -36,6 +36,7 @@ Bugfixes:
 * pd2gui: improve float size and add width parameter
 * pd2gui: correctly parse the order of objects and subpatches (breaking! - [ADR-008](docs/adr/ADR-008-Unified-GUI-Object-Order.md))
 * AVX: no aligned 32-byte accesses to buffers that are only 16-byte aligned (`threshold~`, `exp`/`pow`, `lorenz~`)
+* AVX: `phasor~` no longer halves the phase at every wrap
 
 Tests:
 
