@@ -94,7 +94,7 @@ class ControlBinop(HeavyObject):
 
     @classmethod
     def get_C_init(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        obj_arg = float(list(args.values())[0])
+        obj_arg = float(next(iter(args.values())))
         return [f"cBinop_init(&cBinop_{obj_id}, {obj_arg}f); // {obj_type}"]
 
     @classmethod
