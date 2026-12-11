@@ -14,81 +14,35 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from typing import Optional
-
-from .NotificationEnum import NotificationEnum
-from .PdObject import PdObject
-from .PdRaw import parse_pd_raw_args, PdRawException
 
 from hvcc.types.Heavy import Heavy, HvPos
 
+from .NotificationEnum import NotificationEnum
+from .PdExternObject import PdExternObject
 
-class PdSendObject(PdObject):
+
+class PdSendObject(PdExternObject):
     def __init__(
         self,
         obj_type: str,
-        obj_args: Optional[list] = None,
+        obj_args: list | None = None,
         pos_x: int = 0,
         pos_y: int = 0
     ) -> None:
         assert obj_type in {"s", "send", "s~", "send~", "throw~"}
-        PdObject.__init__(self, obj_type, obj_args, pos_x, pos_y)
-
-        self.__send_name = ""
-        self.__extern_type = None
-        self.__attributes: dict = {}
+        super().__init__(obj_type, obj_args, pos_x, pos_y)
 
         try:
-            # send objects don't necessarily need to have a name
-            self.__send_name = self.obj_args[0]
-
             # only extern control rate sends
             if obj_type in {"s", "send"}:
                 if self.obj_args[1] == "@hv_param":
-                    self.__extern_type = "param"
+                    self._extern_type = "param"
                 elif self.obj_args[1] == "@hv_event":
-                    self.__extern_type = "event"
-        except Exception:
+                    self._extern_type = "event"
+        except IndexError:
             pass
 
-        if self.__extern_type == "param":
-            try:
-                self.__attributes = {
-                    "min": 0.0,
-                    "max": 1.0,
-                    "default": 0.5,
-                    "type": "float"
-                }
-                self.__attributes["min"] = float(self.obj_args[2])
-                self.__attributes["max"] = float(self.obj_args[3])
-                self.__attributes["default"] = float(self.obj_args[4])
-                self.__attributes["type"] = str(self.obj_args[5])
-            except ValueError:
-                self.add_warning(
-                    f"Minimum, maximum, and default values for Parameter {self.__send_name}  must be numbers.")
-            except Exception:
-                pass
-
-            if not (self.__attributes["min"] <= self.__attributes["default"]):
-                self.add_error("Default parameter value is less than the minimum. "
-                               "Send will not be exported: {0:g} < {1:g}".format(
-                                   self.__attributes["default"],
-                                   self.__attributes["min"]))
-                self.__extern_type = None
-            if not (self.__attributes["default"] <= self.__attributes["max"]):
-                self.add_error("Default parameter value is greater than the maximum. "
-                               "Send will not be exported: {0:g} > {1:g}".format(
-                                   self.__attributes["default"],
-                                   self.__attributes["max"]))
-                self.__extern_type = None
-
-        if '@raw' in self.obj_args or '@owl' in self.obj_args:  # TODO(dromer): deprecate @owl on next stable release
-            try:
-                pd_raw_args = parse_pd_raw_args(self.obj_args)
-                self.__attributes.update(pd_raw_args)
-                self.__extern_type = "param"  # make sure output code is generated
-            except PdRawException as e:
-                self.add_error(str(e))
+        self.parse_extern_args()
 
     def validate_configuration(self) -> None:
         if len(self.obj_args) == 0:
@@ -120,9 +74,9 @@ class PdSendObject(PdObject):
         return Heavy(
             type="send",
             args={
-                "name": f"{names[self.obj_type]}{self.__send_name}",
-                "extern": self.__extern_type,
-                "attributes": self.__attributes,
+                "name": f"{names[self.obj_type]}{self._name}",
+                "extern": self._extern_type,
+                "attributes": self.attributes,
             },
             properties=HvPos(x=self.pos_x, y=self.pos_y),
             annotations={

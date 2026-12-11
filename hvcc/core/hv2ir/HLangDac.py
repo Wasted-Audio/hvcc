@@ -14,11 +14,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from typing import Optional, Dict
 
+from .HeavyGraph import HeavyGraph
 from .HeavyIrObject import HeavyIrObject
 from .HeavyLangObject import HeavyLangObject
-from .HeavyGraph import HeavyGraph
 
 
 class HLangDac(HeavyLangObject):
@@ -28,9 +27,9 @@ class HLangDac(HeavyLangObject):
     def __init__(
         self,
         obj_type: str,
-        args: Dict,
+        args: dict,
         graph: 'HeavyGraph',
-        annotations: Optional[Dict] = None
+        annotations: dict | None = None
     ) -> None:
         assert obj_type == "dac"
         super().__init__(obj_type, args, graph,
@@ -38,8 +37,8 @@ class HLangDac(HeavyLangObject):
                          num_outlets=0,
                          annotations=annotations)
 
-    def reduce(self) -> tuple:
-        objects = set()
+    def reduce(self) -> tuple[list, list]:
+        objects = []
         connections = []
 
         # reduce a HeavyLang dac to a number of individual HeavyIR __add~f objects
@@ -48,7 +47,7 @@ class HLangDac(HeavyLangObject):
                 x = HeavyIrObject("__add~f")
                 x.inlet_buffers[1] = ("output", channel_index - 1)  # channel indicies are one-indexed
                 x.outlet_buffers[0] = ("output", channel_index - 1)
-                objects.add(x)
+                objects.append(x)
 
                 for c in self.inlet_connections[i]:
                     connections.append((c, [c.copy(to_object=x, inlet_index=0)]))
