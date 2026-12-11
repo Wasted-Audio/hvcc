@@ -108,7 +108,7 @@ def test_nam_path(tmp_path: Path):
     assert not notices.has_error
     assert not notices.errors
 
-    nam_object = graph.get_objects()[0].get_objects()[1]
+    nam_object = graph.get_objects()[0].get_objects()[3]
     assert Path(nam_object.obj_dict["nam"]) == tmp_path / "test.nam"
 
 
