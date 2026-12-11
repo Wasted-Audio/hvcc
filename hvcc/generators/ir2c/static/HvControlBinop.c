@@ -18,6 +18,7 @@
 
 hv_size_t cBinop_init(ControlBinop *o, float k) {
   o->k = k;
+  o->s = 0.0f;
   return 0;
 }
 
