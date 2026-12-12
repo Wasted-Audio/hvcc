@@ -13,6 +13,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+from pathlib import Path
+
+from tempfile import NamedTemporaryFile
+
+from jinja2 import Environment, FileSystemLoader
+from faustdoctor.call_faust import call_faust
 
 from hvcc.types.IR import IRSignalList
 
@@ -60,39 +66,56 @@ class SignalFaust(HeavyObject):
     @classmethod
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
         header_name = f"HvFaust_{obj_id}.h"
-        header_str = f"""#ifndef _HEAVY_SIGNAL_FAUST_{obj_id.upper()}_H_
-#define _HEAVY_SIGNAL_FAUST_{obj_id.upper()}_H_
 
-#include "HvHeavyInternal.h"
+        env = Environment()
+        env.loader = FileSystemLoader(
+        Path(Path(__file__).parent, "templates"))
 
-#ifdef __cplusplus
-extern "C" {{
-#endif
+        header_str = env.get_template("HvFaust.h").render(
+            id=obj_id,
+            num_inputs=args["num_inlets"] - 1,
+            num_outputs=args["num_outlets"] - 1
+        )
 
-typedef struct SignalFaust_{obj_id} {{
-    mydsp *faust;
-}} SignalFaust_{obj_id};
+        with NamedTemporaryFile("w") as temp:
+            temp.write(header_str)
+            temp.flush()
 
-hv_size_t {cls.preamble}_{obj_id}_init(SignalFaust_{obj_id} *o, double samplerate);
+            faust_args = [
+                "-a", temp.name,
+                "-cn", f"_{obj_id}_dsp"
+            ]
 
-static inline void __hv_faust_{obj_id}_f(SignalFaust_{obj_id} *o, hv_bInf_t bIn, hv_bOutf_t bOut) {{
-    float *input = &bIn;
-    float *output = bOut;
-    computemydsp(o->faust, 1, &input, &output);
-}}
+            result = call_faust(f"{args["faustpatch"]}.dsp", faust_args, lang="c")
+            header_str = result.source
 
-#ifdef __cplusplus
-}} // extern "C"
-#endif
-
-#endif // _HEAVY_SIGNAL_FAUST_{obj_id.upper()}_H_
-"""
-
-        return header_name, header_str
+            return header_name, header_str
 
     @classmethod
     def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
         impl_name = f"HvFaust_{obj_id}.c"
-        header_str = "content"
+        env = Environment()
+        env.loader = FileSystemLoader(
+        Path(Path(__file__).parent, "templates"))
 
-        return impl_name, header_str
+        impl_str = env.get_template("HvFaust.c").render(
+            id=obj_id,
+            num_inputs=args["num_inlets"] - 1,
+            num_outputs=args["num_outlets"] - 1
+        )
+
+        with NamedTemporaryFile("w") as temp:
+            temp.write(impl_str)
+            temp.flush()
+
+            faust_args = [
+                "-a", temp.name,
+                "-cn", f"faust_{obj_id}_dsp"
+            ]
+
+            result = call_faust(f"{args["faustpatch"]}.dsp", faust_args, lang="c")
+            impl_str = result.source
+
+            return impl_name, impl_str
+
+        # return impl_name, "content"
