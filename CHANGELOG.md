@@ -14,6 +14,7 @@ Bugfixes:
 * `@raw` / `@owl`: a parameter without a default starts at the middle of its range, not at half its width (`@raw A 100 200` gave 50)
 * `@hv_param` send and receive objects without a default start at the middle of their range
 * `@hv_param` with a non-numeric value, or missing maximum, or reversed range now reports an error
+* Fix bang handling on left inlet for binary operations
 
 0.18.0
 -----

@@ -476,7 +476,7 @@
     "ir": {
       "control": true,
       "signal": false,
-      "init": false
+      "init": true
     },
     "outlets": [
       "-->"
@@ -2172,7 +2172,7 @@
     "ir": {
       "control": true,
       "signal": false,
-      "init": false
+      "init": true
     },
     "outlets": [
       "-->"
@@ -3252,7 +3252,7 @@
     "ir": {
       "control": true,
       "signal": false,
-      "init": false
+      "init": true
     },
     "outlets": [
       "-->"
