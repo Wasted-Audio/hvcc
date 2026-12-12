@@ -103,7 +103,7 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | swap | |
 | symbol | |
 | symbolatom | |
-| t | |
+| t | does not support `l/list` or `p/pointer` arguments |
 | table | |
 | tabread | |
 | tabwrite | |
@@ -112,14 +112,14 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | timer | does not accept tempo messages or unit argument |
 | touchin | only some generators <sup>1</sup> |
 | touchout | only some generators <sup>1</sup> |
-| trigger | |
+| trigger | does not support `l/list` or `p/pointer` arguments |
 | unpack | no initialization e.g. `[unpack 0 0]` |
 | until | |
 | vradio | converted to `[f ]` <sup>2</sup> |
 | vsl | converted to `[f ]` <sup>2</sup> |
 | wrap | |
 
-1. Midi i/o objects are currently only supported for [dpf](../../generators/dpf.md), [daisy](../../generators/daisy.md) and [owl](../../generators/owl.md)
+1. Midi i/o objects are currently only supported for [daisy](../../generators/daisy.md), [dpf](../../generators/dpf.md), [javascript](../../generators/javascript.md), and [owl](../../generators/owl.md)
 2. Supports setting send/receive configuration, see [Getting Started](../../getting-started/patching.md#gui-objects)
 3. Does not support: `size()`, `sum()`, `Sum()`, `avg()`, `Avg()`, `mtof()`, `ftom()`, `dbtorms()`, `rmstodb()`, `powtodb()`, `dbtopow()`, `symbol()`, `sym()`, `tolower()`, `toupper()`, `strcat()`, `strncat()`, `strlen()`, `strcspn()`, `strbrk()`, `strcmp()`, `strcasecmp()`, `strncmp()`,`strncasecmp()`, `var()`
 4. Does not support tosymbol/fromsymbol.

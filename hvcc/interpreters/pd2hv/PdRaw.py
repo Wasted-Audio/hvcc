@@ -40,7 +40,7 @@ def parse_pd_raw_args(args: list) -> dict:
 
     args = replace_owl(args)  # TODO(dromer): deprecate @owl on next stable release
 
-    for raw_param in {'@raw', '@raw_min', '@raw_max', '@raw_default', '@raw_param'}:
+    for raw_param in ('@raw', '@raw_min', '@raw_max', '@raw_default', '@raw_param'):
         if raw_param not in args:
             continue
 
@@ -70,6 +70,6 @@ def parse_pd_raw_args(args: list) -> dict:
                 raise PdRawException(f"{raw_param} annotation is missing its value")
 
     if attrdict.get("default") is None:
-        attrdict["default"] = (attrdict["max"] - attrdict["min"]) / 2.0
+        attrdict["default"] = attrdict["min"] + (attrdict["max"] - attrdict["min"]) / 2.0
 
     return attrdict

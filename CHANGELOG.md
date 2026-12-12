@@ -6,6 +6,106 @@ Next Release
 
 Features:
 
+* Allow `faustgen2~` object in `pd2hv` and `hv2ir` compiler stages. Will give an error in `ir2c`
+
+Bugfixes:
+
+* OWL: build patches whose parameters have no default value (`[r Channel-A]`): no `HV_DEFAULT_CHANNEL_*` and no initial `setParameterValue()` for them
+* `@raw` / `@owl`: a parameter without a default starts at the middle of its range, not at half its width (`@raw A 100 200` gave 50)
+* `@hv_param` send and receive objects without a default start at the middle of their range
+* `@hv_param` with a non-numeric value, or missing maximum, or reversed range now reports an error
+* Fix bang handling on left inlet for binary operations
+
+0.18.0
+-----
+
+Features:
+
+* New MetaModule generator
+* Allow full type names in `[trigger]` object
+* Generators: add `in_path` to signature
+* Daisy: improve `display_process` discovery and fallback
+* pd2gui: transparent knobs
+
+Bugfixes:
+
+* Drop empty expressions (#441)
+* Correctly initialize default $arg2 of `delread~` to `0`
+* c2js: Fix for newer emsdk requiring `-sDEFAULT_TO_CXX=1`
+* NEON: correct sign of `__hv_fms_f` on ARMv8 (`[*~ k]` -> `[-~ k]` chains)
+* SIMD: signal comparisons (`<~`, `>~`, `==~`, ...) output `1.0` instead of a bit mask
+* pd2gui: improve float size and add width parameter
+* pd2gui: correctly parse the order of objects and subpatches (breaking! - [ADR-008](docs/adr/ADR-008-Unified-GUI-Object-Order.md))
+* AVX: no aligned 32-byte accesses to buffers that are only 16-byte aligned (`threshold~`, `exp`/`pow`, `lorenz~`)
+
+Tests:
+
+* Add jinja2 filter coverage
+
+Updates:
+
+* Python typing syntax
+* Custom Exceptions
+
+0.17.3
+-----
+
+Features:
+
+* pd2gui: support external send params on GUI objects
+* Daisy: add new devkits to json2daisy, integration tests and docs
+* DPF: support NanoVG `[nbx]` `log_mode` and `log_height`
+* DPF: update NanoVG `[knob]` `setLabelStyle()`
+* DPF: support port groups for parameters (#300)
+
+Bugfixes:
+
+* pd2gui: use correct value for `[nbx]` `log_height`
+* Daisy: Seed1.1 codec initialization test (#422)
+* Daisy: add delay_ticks option to CD4021 config (#404)
+* DPF: use correct default port groups
+
+Updates:
+
+* Deprecate python 3.9
+* Support python 3.15
+* DPF: match port group indices with PD i/o (start at 1)
+* DPF: improve parameter order: receive/event/send/out_event
+
+0.17.2
+-----
+
+Features:
+
+* Support `[inlet~]` object's control inlet and outlet
+* DPF: support Event type using a button for ImGui
+* DPF: support NanoVG slider integer quantization
+* Daisy: align Switch3 behavior and docs with libDaisy implementation
+
+Bugs:
+
+* pd2gui: properly return on subpatch restore without GoP
+* DPF: Better override for theme colors
+* DPF: NanoVG gui_objects - missing label for toggle
+
+Docs:
+
+* Daisy: add included boards I/O
+* DPF: document GUI generation
+* General improvements
+
+0.17.1
+-----
+
+Bugfixes:
+
+* Correctly parse `cyclone/` prefix as optional for PdBinopObject
+
+0.17.0
+-----
+
+Features:
+
 * Support `list` object. Does not support tosymbol/fromsymbol
 * Support `[route float]` for routing floats
 * Support `trunc()` in `expr/expr~`
@@ -19,7 +119,6 @@ Bugfixes:
 * Packing values to midi-out objects now works (#206)
 * Packing values to makenote object fixed
 * Resolve `msg_hasFormat` and `hv_msg_copy` inconsistencies (#61, #64)
-* Fix bang handling for binary operations on left inlet
 
 Tests:
 
