@@ -1,3 +1,9 @@
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
 from hvcc.core.hv2ir.HeavyIrException import HeavyIrException
 from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 
@@ -19,13 +25,7 @@ def test_diacritics_in_hash():
 
 def test_c_hash_unaligned(tmp_path):
     """hv_string_to_hash() matches get_hash() for strings at any alignment and with non-ASCII last bytes,
-    without undefined behaviour"""
-    import shutil
-    import subprocess
-    from pathlib import Path
-
-    import pytest
-
+    and, where the compiler has UBSan, without undefined behaviour"""
     cc = shutil.which("clang") or shutil.which("cc")
     if cc is None:
         pytest.skip("no C compiler")
@@ -48,9 +48,13 @@ int main(int argc, char **argv) {
 }
 """)
     exe = tmp_path / "hash"
-    subprocess.check_call([
-        cc, "-std=c11", "-O2", "-fsigned-char", "-DHV_SIMD_NONE", "-fsanitize=undefined", "-fno-sanitize-recover=all",
-        "-I", str(static), str(main), str(static / "HvUtils.c"), "-o", str(exe)])
+    cmd = [cc, "-std=c11", "-O2", "-fsigned-char", "-DHV_SIMD_NONE",
+           "-I", str(static), str(main), str(static / "HvUtils.c"), "-o", str(exe)]
+    # UBSan catches the unaligned read, which x86 and arm64 hosts otherwise perform without error. Where it is not
+    # available (MSVC, a GCC without libubsan), the test still compares the hashes, which catches the tail bytes.
+    ubsan = ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
+    if subprocess.run(cmd + ubsan, check=False, capture_output=True).returncode != 0:
+        subprocess.check_call(cmd)
     out = subprocess.check_output([str(exe), *names], text=True).split()
     expected = [f"{HeavyLangObject.get_hash(name):08x}" for name in names for _ in range(4)]
     assert out == expected
