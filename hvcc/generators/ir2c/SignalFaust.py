@@ -14,7 +14,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from subprocess import CalledProcessError
 
 from faustdoctor.call_faust import call_faust
 from jinja2 import Environment, FileSystemLoader
@@ -22,6 +22,7 @@ from jinja2 import Environment, FileSystemLoader
 from hvcc.types.IR import IRSignalList
 
 from .HeavyObject import HeavyObject
+from ..HeavyGenException import HeavyGenException
 
 
 class SignalFaust(HeavyObject):
@@ -54,13 +55,10 @@ class SignalFaust(HeavyObject):
 
     @classmethod
     def get_C_process(cls, process_dict: IRSignalList, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        return [
-            "__hv_faust_{2}_f(&sFaust_{0}, VIf({1}), &sFaust_{0}_sendMessage);".format(
-                obj_id,
-                cls._c_buffer(process_dict.inputBuffers[0]),
-                obj_id
-            )
-        ]
+        a = [f"&sFaust_{process_dict.id}"]
+        a += [f"VIf({cls._c_buffer(b)})" for b in process_dict.inputBuffers]
+        a += [f"VOf({cls._c_buffer(b)})" for b in process_dict.outputBuffers]
+        return [f"__hv_faust_{process_dict.id}_f({', '.join(a)});"]
 
     @classmethod
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
@@ -96,25 +94,17 @@ class SignalFaust(HeavyObject):
 
 def gen_faust(id: str, faust_patch: str) -> tuple[str, str]:
     header_name = f"faust_{id}.h"
+    faust_args = [
+        "-a", Path(__file__).parent / "templates/faust_dsp.h",
+        "-cn", f"fst_{id}_dsp",
+        "-single"
+    ]
 
-    env = Environment()
-    env.loader = FileSystemLoader(
-    Path(Path(__file__).parent, "templates"))
-
-    header_str = env.get_template("faust_dsp.h").render(
-        id=id
-    )
-
-    with NamedTemporaryFile("w") as temp:
-        temp.write(header_str)
-        temp.flush()
-
-        faust_args = [
-            "-a", temp.name,
-            "-cn", f"fst_{id}_dsp"
-        ]
-
+    try:
         result = call_faust(f"{faust_patch}.dsp", faust_args, lang="c")
-        header_str = result.source
+    except CalledProcessError as e:
+        raise HeavyGenException(f"Cannot execute faust {e}")
+
+    header_str = result.source
 
     return header_name, header_str

@@ -6,8 +6,7 @@ hv_size_t sFaust_{{ id }}_init(SignalFaust_{{ id }} *o, double samplerate) {
         return 0;
     }
     initfst_{{ id }}_dsp(o->faust, (int) samplerate);
-    /* Faust keeps its state in its own allocation; nothing to reserve. */
-    return 0;
+    return (hv_size_t) sizeof(fst_{{ id }}_dsp);
 }
 
 void sFaust_{{ id }}_free(SignalFaust_{{ id }} *o) {

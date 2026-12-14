@@ -2,7 +2,7 @@
 #define _HEAVY_SIGNAL_FAUST_{{id|upper}}_H_
 
 #include "HvHeavyInternal.h"
-#include "faust_{{id}}.h"
+#include "faust_{{ id }}.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,7 +12,6 @@ typedef struct SignalFaust_{{ id }} {
     fst_{{id}}_dsp *faust;
 } SignalFaust_{{ id }};
 
-/* Returns the bytes to reserve in the Heavy context; 0, Faust owns its state. */
 hv_size_t sFaust_{{ id }}_init(SignalFaust_{{ id }} *o, double samplerate);
 
 void sFaust_{{ id }}_free(SignalFaust_{{ id }} *o);
