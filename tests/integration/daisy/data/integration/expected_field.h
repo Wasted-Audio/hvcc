@@ -251,6 +251,6 @@ struct DaisyField {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_FIELD_H__
