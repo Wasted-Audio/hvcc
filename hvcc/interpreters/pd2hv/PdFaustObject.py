@@ -45,7 +45,7 @@ class PdFaustObject(PdObject):
             self.add_error("Only a single patch argument is allowed")
 
         self.faustpatch = self.obj_args[0] if len(self.obj_args) > 0 else ""
-        self.faust_id = ""
+        self.faust_id = 0
 
     @staticmethod
     def _num_iolets(connections: dict) -> int:
@@ -90,7 +90,7 @@ class PdFaustObject(PdObject):
         self.faustpatch = str(patch)
 
         # resolve an id for the patch as hvhash
-        self.faust_id = HeavyLangObject.get_hash(str(patch.resolve()))
+        self.faust_id = HeavyLangObject.get_hash(str(patch))
 
         for conn_type, connections in self._inlet_connections.items():
             expected = self.get_inlet_connection_type(int(conn_type))

@@ -98,7 +98,7 @@ class SignalFaust(HeavyObject):
 def gen_faust(id: str, args: dict) -> tuple[str, str]:
     header_name = f"faust_{args["faust_id"]}.h"
     faust_args = [
-        "-a", Path(__file__).parent / "templates/faust_dsp.h",
+        "-a", str(Path(__file__).parent / "templates/faust_dsp.h"),
         "-cn", f"fst_{args["faust_id"]}_dsp",
         "-single"
     ]
