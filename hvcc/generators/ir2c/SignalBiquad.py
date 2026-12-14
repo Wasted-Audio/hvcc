@@ -37,7 +37,7 @@ class SignalBiquad(HeavyObject):
         return {"HvSignalBiquad.h", "HvSignalBiquad.c"}
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         if obj_type == "__biquad_k~f":
             return [f"SignalBiquad_k sBiquad_k_{obj_id};"]
         elif obj_type == "__biquad~f":

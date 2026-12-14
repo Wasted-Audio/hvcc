@@ -258,7 +258,7 @@ class ir2c:
                 init_render = env.from_string(init).render(name=name)
                 init_list.append(init_render)
 
-            def_list.extend(obj_class.get_C_def(o.type, obj_id))
+            def_list.extend(obj_class.get_C_def(o.type, obj_id, o.args))
             free_list.extend(obj_class.get_C_free(o.type, obj_id, o.args))
 
         impl_list = []
@@ -325,7 +325,7 @@ class ir2c:
                 gen_impl_files.append(c_impl)
 
             if o.type == "__faustgen2~":
-                header = gen_faust(obj_id, o.args["faustpatch"])
+                header = gen_faust(obj_id, o.args)
                 if header is not None:
                     gen_header_files.append(header)
 

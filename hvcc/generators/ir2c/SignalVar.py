@@ -38,7 +38,9 @@ class SignalVar(HeavyObject):
     })
 
     @classmethod
-    def get_C_struct(cls, obj_type: str = "", obj_id: str = "") -> str:
+    def get_C_struct(cls, obj_type: str = "", obj_id: str = "", args: dict | None = None) -> str:
+        if args is None:
+            args = {}
         if obj_type == "__var~f":
             return "SignalVarf"
         elif obj_type == "__var~i":

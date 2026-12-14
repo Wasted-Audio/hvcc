@@ -21,8 +21,8 @@ from jinja2 import Environment, FileSystemLoader
 
 from hvcc.types.IR import IRSignalList
 
-from .HeavyObject import HeavyObject
 from ..HeavyGenException import HeavyGenException
+from .HeavyObject import HeavyObject
 
 
 class SignalFaust(HeavyObject):
@@ -31,26 +31,29 @@ class SignalFaust(HeavyObject):
     preamble = "sFaust"
 
     @classmethod
-    def get_C_struct(cls, obj_type: str = "", obj_id: str = "") -> str:
-        return f"{cls.c_struct}_{obj_id}"
+    def get_C_struct(cls, obj_type: str = "", obj_id: str = "", args: dict | None = None) -> str:
+        if args is None:
+            args = {}
+        return f"{cls.c_struct}_{args["faust_id"]}"
 
     @classmethod
     def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        return [f"{cls.preamble}_{obj_id}_free(&sFaust_{obj_id});"]
+        return [f"{cls.preamble}_{args["faust_id"]}_free(&sFaust_{obj_id});"]
 
     @classmethod
     def get_C_init(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return [
-            f"{cls.preamble}_{obj_id}_init(&{cls.preamble}_{obj_id}, sampleRate);"
+            f"{cls.preamble}_{args["faust_id"]}_init(&{cls.preamble}_{obj_id}, sampleRate);"
         ]
 
     @classmethod
     def get_C_onMessage(cls, obj_type: str, obj_id: str, inlet_index: int, args: dict) -> list[str]:
         return [
-            "{0}_{1}_onMessage(_c, &Context(_c)->{0}_{1}, {2}, m);".format(
+            "{0}_{3}_onMessage(_c, &Context(_c)->{0}_{1}, {2}, m);".format(
                 cls.preamble,
                 obj_id,
-                inlet_index)
+                inlet_index,
+                args["faust_id"])
         ]
 
     @classmethod
@@ -58,18 +61,18 @@ class SignalFaust(HeavyObject):
         a = [f"&sFaust_{process_dict.id}"]
         a += [f"VIf({cls._c_buffer(b)})" for b in process_dict.inputBuffers]
         a += [f"VOf({cls._c_buffer(b)})" for b in process_dict.outputBuffers]
-        return [f"__hv_faust_{process_dict.id}_f({', '.join(a)});"]
+        return [f"__hv_faust_{args["faust_id"]}_f({', '.join(a)});"]
 
     @classmethod
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
-        header_name = f"HvFaust_{obj_id}.h"
+        header_name = f"HvFaust_{args["faust_id"]}.h"
 
         env = Environment()
         env.loader = FileSystemLoader(
         Path(Path(__file__).parent, "templates"))
 
         header_str = env.get_template("HvFaust.h").render(
-            id=obj_id,
+            id=args["faust_id"],
             num_inputs=args["num_inlets"] - 1,
             num_outputs=args["num_outlets"] - 1
         )
@@ -78,13 +81,13 @@ class SignalFaust(HeavyObject):
 
     @classmethod
     def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
-        impl_name = f"HvFaust_{obj_id}.c"
+        impl_name = f"HvFaust_{args["faust_id"]}.c"
         env = Environment()
         env.loader = FileSystemLoader(
         Path(Path(__file__).parent, "templates"))
 
         impl_str = env.get_template("HvFaust.c").render(
-            id=obj_id,
+            id=args["faust_id"],
             num_inputs=args["num_inlets"] - 1,
             num_outputs=args["num_outlets"] - 1
         )
@@ -92,16 +95,16 @@ class SignalFaust(HeavyObject):
         return impl_name, impl_str
 
 
-def gen_faust(id: str, faust_patch: str) -> tuple[str, str]:
-    header_name = f"faust_{id}.h"
+def gen_faust(id: str, args: dict) -> tuple[str, str]:
+    header_name = f"faust_{args["faust_id"]}.h"
     faust_args = [
         "-a", Path(__file__).parent / "templates/faust_dsp.h",
-        "-cn", f"fst_{id}_dsp",
+        "-cn", f"fst_{args["faust_id"]}_dsp",
         "-single"
     ]
 
     try:
-        result = call_faust(f"{faust_patch}.dsp", faust_args, lang="c")
+        result = call_faust(f"{args["faustpatch"]}.dsp", faust_args, lang="c")
     except CalledProcessError as e:
         raise HeavyGenException(f"Cannot execute faust {e}")
 

@@ -40,7 +40,7 @@ class SignalCPole(HeavyObject):
         }
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return [f"SignalCPole sCPole_{obj_id};"]
 
     @classmethod
