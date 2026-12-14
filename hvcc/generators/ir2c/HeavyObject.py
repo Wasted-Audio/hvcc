@@ -42,7 +42,7 @@ class HeavyObject:
         return cls.c_struct
 
     @classmethod
-    def get_preamble(cls, obj_type: str, obj_id: str = "") -> str:
+    def get_preamble(cls, obj_type: str) -> str:
         return cls.preamble
 
     @classmethod
@@ -129,11 +129,11 @@ class HeavyObject:
 
     @classmethod
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
-        return
+        return None
 
     @classmethod
     def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
-        return
+        return None
 
     @classmethod
     def get_C_process(cls, process_dict: IRSignalList, obj_type: str, obj_id: str, args: dict) -> list[str]:

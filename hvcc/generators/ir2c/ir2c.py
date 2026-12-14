@@ -320,9 +320,9 @@ class ir2c:
                 gen_header_files.append(header)
                 include_set.add(header[0])
 
-            impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
-            if impl is not None:
-                gen_impl_files.append(impl)
+            c_impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
+            if c_impl is not None:
+                gen_impl_files.append(c_impl)
 
             if o.type == "__faustgen2~":
                 header = gen_faust(obj_id, o.args["faustpatch"])
@@ -395,9 +395,9 @@ class ir2c:
                 f.write(head)
 
         # write extra implementations
-        for file, impl in gen_impl_files:
+        for file, f_impl in gen_impl_files:
             with open(Path(output_dir, file), "w") as f:
-                f.write(impl)
+                f.write(f_impl)
 
         # copy static files to output directory
         for f in file_set:
