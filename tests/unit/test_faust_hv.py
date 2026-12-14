@@ -34,7 +34,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # relative path of faust patch
     pd_path = tmp_path / "faust_patch.pd"
@@ -51,7 +51,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name
     pd_path = tmp_path / "faust_patch_name.pd"
@@ -68,7 +68,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name in sub-path
     faust_patch = tmp_path / "examples" / "gain.dsp"
@@ -91,7 +91,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
 
 def test_faustgen_args_errors(tmp_path: Path):

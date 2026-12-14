@@ -79,7 +79,7 @@ def test_faustgen_ir_object_and_init(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
-                    "faustpatch": "gain",
+                    "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -102,7 +102,7 @@ def test_faustgen_ir_object_and_init(tmp_path: Path):
     )
 
     assert faust_id in ir.init.order
-    assert faust_obj.args["faustpatch"] == "gain"
+    assert faust_obj.args["faust_patch"] == "gain"
 
 
 def test_faustgen_ir_control_connections(tmp_path: Path):
@@ -114,7 +114,7 @@ def test_faustgen_ir_control_connections(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
-                    "faustpatch": "gain",
+                    "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -167,7 +167,7 @@ def test_faustgen_ir_signal_buffers_exclude_control_iolets(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
-                    "faustpatch": "stereo_gain",
+                    "faust_patch": "stereo_gain",
                     "num_inlets": 3,
                     "num_outlets": 3,
                 },
@@ -238,7 +238,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
-                    "faustpatch": "osc",
+                    "faust_patch": "osc",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -289,7 +289,7 @@ def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     faust_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__faustgen2~"]
     assert len(faust_ids) == 1
     faust_id = faust_ids[0]
-    assert ir.objects[faust_id].args["faustpatch"] == str(faust_name)
+    assert ir.objects[faust_id].args["faust_patch"] == str(faust_name)
     assert faust_id in ir.init.order
 
     process_by_id = {entry.id: entry for entry in ir.signal.processOrder}
