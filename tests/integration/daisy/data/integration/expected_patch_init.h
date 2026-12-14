@@ -131,6 +131,6 @@ struct DaisyPatch_init {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_PATCH_INIT_H__
