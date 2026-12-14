@@ -1,21 +1,15 @@
-{%- set guard = ("_HEAVY_SIGNAL_FAUST_" ~ id ~ "_H_") | upper -%}
-{%- set dsp = "faust_" ~ id ~ "_dsp" -%}
-#ifndef {{ guard }}
-#define {{ guard }}
+#ifndef _HEAVY_SIGNAL_FAUST_{{id|upper}}_H_
+#define _HEAVY_SIGNAL_FAUST_{{id|upper}}_H_
 
 #include "HvHeavyInternal.h"
+#include "faust_{{id}}.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-{% if dsp != "void" %}
-/* Defined in SignalFaust_{{ id }}.c; only the pointer shape is needed here. */
-typedef struct {{ dsp }} {{ dsp }};
-{% endif %}
-
 typedef struct SignalFaust_{{ id }} {
-    {{ dsp }} *faust;
+    fst_{{id}}_dsp *faust;
 } SignalFaust_{{ id }};
 
 /* Returns the bytes to reserve in the Heavy context; 0, Faust owns its state. */
@@ -31,28 +25,28 @@ void __hv_faust_{{ id }}_f(
 {%- for i in range(num_outputs) %},
     hv_bOutf_t bOut{{ i }}
 {%- endfor %}) {
-{% for i in range(num_inputs) %}
+{%- for i in range(num_inputs) %}
     /* One call per block: Heavy passes SIMD, Faust takes float per channel. */
     float in{{ i }}[HV_N_SIMD];
     hv_memcpy(in{{ i }}, &bIn{{ i }}, sizeof(in{{ i }}));
-{% endfor %}
-{% for i in range(num_outputs) %}
+{%- endfor %}
+{%- for i in range(num_outputs) %}
     float out{{ i }}[HV_N_SIMD];
-{% endfor %}
-{% if num_inputs > 0 %}
+{%- endfor %}
+{%- if num_inputs > 0 %}
     float *inputs[{{ num_inputs }}] = {
 {%- for i in range(num_inputs) %}
         in{{ i }}{{ "," if not loop.last }}
 {%- endfor %} };
-{% endif %}
-{% if num_outputs > 0 %}
+{%- endif %}
+{%- if num_outputs > 0 %}
     float *outputs[{{ num_outputs }}] = {
 {%- for i in range(num_outputs) %}
         out{{ i }}{{ "," if not loop.last }}
 {%- endfor %} };
 {% endif %}
 
-    compute{{ prefix }}_dsp(o->faust, HV_N_SIMD,
+    computefst_{{ id }}_dsp(o->faust, HV_N_SIMD,
         {{ "inputs" if num_inputs > 0 else "NULL" }},
         {{ "outputs" if num_outputs > 0 else "NULL" }});
 {% for i in range(num_outputs) %}
@@ -60,13 +54,10 @@ void __hv_faust_{{ id }}_f(
 {% endfor %}
 }
 
-
-/* Control messages, added when the patch exposes parameters:
-void sFaust_{{ id }}_onMessage(SignalFaust_{{ id }} *o, hv_msg *msg);
-*/
+void sFaust_{{ id }}_onMessage(HeavyContextInterface *_c, SignalFaust_{{ id }} *o, int letIn, const HvMessage *m);
 
 #ifdef __cplusplus
 } /* extern "C" */
 #endif
 
-#endif /* {{ guard }} */
+#endif /* _HEAVY_SIGNAL_FAUST_{{id|upper}}_H_ */

@@ -56,7 +56,7 @@ from hvcc.generators.ir2c.SignalCPole import SignalCPole
 from hvcc.generators.ir2c.SignalDel1 import SignalDel1
 from hvcc.generators.ir2c.SignalEnvelope import SignalEnvelope
 from hvcc.generators.ir2c.SignalExpr import SignalExpr
-from hvcc.generators.ir2c.SignalFaust import SignalFaust
+from hvcc.generators.ir2c.SignalFaust import SignalFaust, gen_faust
 from hvcc.generators.ir2c.SignalLine import SignalLine
 from hvcc.generators.ir2c.SignalLorenz import SignalLorenz
 from hvcc.generators.ir2c.SignalMath import SignalMath
@@ -323,6 +323,11 @@ class ir2c:
             impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
             if impl is not None:
                 gen_impl_files.append(impl)
+
+            if o.type == "__faustgen2~":
+                header = gen_faust(obj_id, o.args["faustpatch"])
+                if header is not None:
+                    gen_header_files.append(header)
 
         # Render name into Expr~ impls
         obj_impl_lines = [env.from_string(line).render(name=name) for line in obj_impl_lines]

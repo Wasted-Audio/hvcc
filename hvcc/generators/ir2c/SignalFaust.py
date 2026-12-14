@@ -14,11 +14,10 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 from pathlib import Path
-
 from tempfile import NamedTemporaryFile
 
-from jinja2 import Environment, FileSystemLoader
 from faustdoctor.call_faust import call_faust
+from jinja2 import Environment, FileSystemLoader
 
 from hvcc.types.IR import IRSignalList
 
@@ -36,12 +35,12 @@ class SignalFaust(HeavyObject):
 
     @classmethod
     def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        return [f"{cls.preamble}_{obj_id}_free()"]
+        return [f"{cls.preamble}_{obj_id}_free(&sFaust_{obj_id});"]
 
     @classmethod
     def get_C_init(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return [
-            f"{cls.preamble}_{obj_id}_init(&{cls.preamble}_{obj_id});"
+            f"{cls.preamble}_{obj_id}_init(&{cls.preamble}_{obj_id}, sampleRate);"
         ]
 
     @classmethod
@@ -77,19 +76,7 @@ class SignalFaust(HeavyObject):
             num_outputs=args["num_outlets"] - 1
         )
 
-        with NamedTemporaryFile("w") as temp:
-            temp.write(header_str)
-            temp.flush()
-
-            faust_args = [
-                "-a", temp.name,
-                "-cn", f"_{obj_id}_dsp"
-            ]
-
-            result = call_faust(f"{args["faustpatch"]}.dsp", faust_args, lang="c")
-            header_str = result.source
-
-            return header_name, header_str
+        return header_name, header_str
 
     @classmethod
     def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
@@ -104,18 +91,30 @@ class SignalFaust(HeavyObject):
             num_outputs=args["num_outlets"] - 1
         )
 
-        with NamedTemporaryFile("w") as temp:
-            temp.write(impl_str)
-            temp.flush()
+        return impl_name, impl_str
 
-            faust_args = [
-                "-a", temp.name,
-                "-cn", f"faust_{obj_id}_dsp"
-            ]
 
-            result = call_faust(f"{args["faustpatch"]}.dsp", faust_args, lang="c")
-            impl_str = result.source
+def gen_faust(id: str, faust_patch: str) -> tuple[str, str]:
+    header_name = f"faust_{id}.h"
 
-            return impl_name, impl_str
+    env = Environment()
+    env.loader = FileSystemLoader(
+    Path(Path(__file__).parent, "templates"))
 
-        # return impl_name, "content"
+    header_str = env.get_template("faust_dsp.h").render(
+        id=id
+    )
+
+    with NamedTemporaryFile("w") as temp:
+        temp.write(header_str)
+        temp.flush()
+
+        faust_args = [
+            "-a", temp.name,
+            "-cn", f"fst_{id}_dsp"
+        ]
+
+        result = call_faust(f"{faust_patch}.dsp", faust_args, lang="c")
+        header_str = result.source
+
+    return header_name, header_str
