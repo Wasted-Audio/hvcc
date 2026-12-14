@@ -31,7 +31,7 @@ class SignalFaust(HeavyObject):
     preamble = "sFaust"
 
     @classmethod
-    def get_C_struct(cls, obj_type: str, obj_id: str, args: dict) -> str:
+    def get_C_struct(cls, obj_type: str, args: dict) -> str:
         return f"{cls.c_struct}_{args['faust_id']}"
 
     @classmethod
