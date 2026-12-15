@@ -35,6 +35,10 @@ class SignalFaust(HeavyObject):
         return f"{cls.c_struct}_{args['faust_id']}"
 
     @classmethod
+    def get_C_file_set(cls) -> set:
+        return {"CInterface.h"}
+
+    @classmethod
     def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return [f"{cls.preamble}_{args['faust_id']}_free(&sFaust_{obj_id});"]
 

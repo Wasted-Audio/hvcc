@@ -1,4 +1,4 @@
-#include <faust/gui/CInterface.h>
+#include "CInterface.h"
 
 <<includeIntrinsic>>
 
