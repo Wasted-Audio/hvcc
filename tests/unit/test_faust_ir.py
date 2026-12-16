@@ -79,6 +79,7 @@ def test_faustgen_ir_object_and_init(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
+                    "faust_id": 0,
                     "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
@@ -114,6 +115,7 @@ def test_faustgen_ir_control_connections(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
+                    "faust_id": 0,
                     "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
@@ -167,6 +169,7 @@ def test_faustgen_ir_signal_buffers_exclude_control_iolets(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
+                    "faust_id": 0,
                     "faust_patch": "stereo_gain",
                     "num_inlets": 3,
                     "num_outlets": 3,
@@ -238,6 +241,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
             "faust": Heavy(
                 type="__faustgen2~",
                 args={
+                    "faust_id": 0,
                     "faust_patch": "osc",
                     "num_inlets": 2,
                     "num_outlets": 2,

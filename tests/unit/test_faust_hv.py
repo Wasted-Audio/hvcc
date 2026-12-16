@@ -5,6 +5,7 @@
 
 from pathlib import Path
 
+from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.interpreters.pd2hv.NotificationEnum import NotificationEnum
 from hvcc.interpreters.pd2hv.PdGraph import PdGraph
 from hvcc.interpreters.pd2hv.PdParser import PdParser
@@ -35,6 +36,7 @@ def test_faustgen_patch(tmp_path: Path):
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
     assert obj.args["faust_patch"] == str(faust_name)
+    assert obj.args["faust_id"] == HeavyLangObject.get_hash(str(faust_name))
 
     # relative path of faust patch
     pd_path = tmp_path / "faust_patch.pd"

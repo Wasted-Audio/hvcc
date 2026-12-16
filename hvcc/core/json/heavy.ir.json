@@ -1112,6 +1112,13 @@
     },
     "outlets": [],
     "args": [{
+        "name": "faust_id",
+        "value_type": "string",
+        "description": "A unique id for the faust object",
+        "default": "",
+        "required": true
+    },
+    {
         "name": "faust_patch",
         "value_type": "string",
         "description": "The faust patch to integrate",
