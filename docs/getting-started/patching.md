@@ -6,7 +6,8 @@ To receive audio input into your patch add an `[adc~]` object.
 
 To send audio output add a `[dac~]` The number of channels can be configured by providing arguments to object. For example `[dac~ 1 2 3]` will generate three output channels. `[adc~ 1]` will make a single channel of audio input.
 
-Note that top-level graphs (e.g. `_main.pd`) should not have any `[inlet~]` or `[outlet~]` objects. These are reserved only for abstractions.
+> [!IMPORTANT]
+> Top-level graphs (e.g. `_main.pd`) should not have any `[inlet~]` or `[outlet~]` objects. These are reserved only for abstractions.
 
 ## Exposing Parameters
 
@@ -60,6 +61,7 @@ The following objects are supported:
 - Bang (bng)
 - Toggle (tgl)
 - Knob (knob, else/knob)
+- Popmenu (popmenu, else/popmenu)
 - Float atom (floatatom)
 
 An intermediate result GUI json is created containing these objects with their location, size and style. More information about [the IR](../reference/ir/heavy_gui_ir.md).
@@ -98,7 +100,7 @@ If there's an incompatibility within the patch, Heavy will generate an error mes
 
 ## Warnings
 
-Heavy will also perform patch analysis to look for common mistakes and inconsitencies between Pd and heavy behaviour. The targets will still be generated correctly but it might be useful information for example when cleaning up the patch.
+Heavy will also perform patch analysis to look for common mistakes and inconsistencies between Pd and heavy behaviour. The targets will still be generated correctly but it might be useful information for example when cleaning up the patch.
 
 ![warnings](../img/docs_warnings.png)
 
@@ -118,7 +120,7 @@ Just because pd-vanilla can run your patch, does not mean it will behave exactly
 
 ## Known Limitations
 
-This list will be continuously epanded to document differences in object behavior between PD and Heavy.
+This list will be continuously expanded to document differences in object behavior between PD and Heavy.
 
 - Many objects do not take control signals on their left inlet. `[osc~]` for instance always requires the use of `[sig~]` before connecting a value.
 - Heavy does not support symbols to the first inlet of `[pack]`. e.g. `[pack s f]`.
@@ -134,8 +136,9 @@ This list will be continuously epanded to document differences in object behavio
 - Right inlet for table onset of `[tabread4~]` does not do anything.
 - Right inlet for `[lop~]` does not support signal input.
 - Heavy does not support multichannel connections.
-- Arrays do not support spaces in the name.
+- Arrays and tables do not support spaces in the name.
 - It is allowed to use `[block~]`, but it will be completely ignored. Heavy runs with single sample processing by default.
-- Both `[expr]` and `expr~]` do not support multiple expressions in one object. Also do not support `size()`, `sum()`, `Sum()`, `avg()`, `Avg()`, `mtof()`, `ftom()`, `dbtorms()`, `rmstodb()`, `powtodb()`, and `dbtopow()` functions. They do not support symbol input or symbol/string functions.
+- Both `[expr]` and `[expr~]` do not support `size()`, `sum()`, `Sum()`, `avg()`, `Avg()`, `mtof()`, `ftom()`, `dbtorms()`, `rmstodb()`, `powtodb()`, and `dbtopow()` functions. They do not support symbol input or symbol/string functions.
 - `[expr~]` only supports signal inputs.
-- Heavy does not support spaces in table names
+- `[list]` only accepts operation argument. Does not support tosymbol/fromsymbol.
+- `[t]`/`[trigger]` does not support `l/list` or `p/pointer` arguments.

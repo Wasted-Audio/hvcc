@@ -188,6 +188,6 @@ struct DaisyPetal_125b_sm {
 
 };
 
-} // namspace json2daisy
+} // namespace json2daisy
 
 #endif // __JSON2DAISY_PETAL_125B_SM_H__

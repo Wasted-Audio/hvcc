@@ -17,32 +17,31 @@
 import decimal
 import os
 import re
-
-from collections import Counter
-from collections import OrderedDict
+from collections import Counter, OrderedDict
+from collections.abc import Generator
 from pathlib import Path
-from typing import Optional, Type, Any, Generator
+from typing import Any, ClassVar
 
+from .HeavyGraph import HeavyGraph  # pre-converted Heavy graphs
 from .HeavyObject import HeavyObject
-from .HeavyGraph import HeavyGraph              # pre-converted Heavy graphs
-from .HvSwitchcase import HvSwitchcase          # __switchcase
-from .PdAudioIoObject import PdAudioIoObject    # adc~/dac~
-from .PdBinopObject import PdBinopObject        # binary arithmatic operators
-from .PdExprObject import PdExprObject          # expr/expr~
-from .PdGraph import PdGraph                    # canvas
-from .PdLetObject import PdLetObject            # inlet/inlet~/outlet/outlet~
-from .PdMessageObject import PdMessageObject    # msg
-from .PdPackObject import PdPackObject          # pack
-from .PdReceiveObject import PdReceiveObject    # r/r~/receive/receive~/catch~
-from .PdRouteObject import PdRouteObject        # route
-from .PdSelectObject import PdSelectObject      # select/sel
-from .PdSendObject import PdSendObject          # s/s~/send/send~/throw~
-from .PdTriggerObject import PdTriggerObject    # trigger/t
-from .PdTableObject import PdTableObject        # table
-from .PdUnpackObject import PdUnpackObject      # unpack
-from .PdLibSignalGraph import PdLibSignalGraph  # pd/lib abstraction connection checks
-
+from .HvSwitchcase import HvSwitchcase  # __switchcase
 from .NotificationEnum import NotificationEnum
+from .PdAudioIoObject import PdAudioIoObject  # adc~/dac~
+from .PdBinopObject import PdBinopObject  # binary arithmatic operators
+from .PdExprObject import PdExprObject  # expr/expr~
+from .PdFaustObject import PdFaustObject  # faustgen2~
+from .PdGraph import PdGraph  # canvas
+from .PdLetObject import PdLetObject  # inlet/inlet~/outlet/outlet~
+from .PdLibSignalGraph import PdLibSignalGraph  # pd/lib abstraction connection checks
+from .PdMessageObject import PdMessageObject  # msg
+from .PdPackObject import PdPackObject  # pack
+from .PdReceiveObject import PdReceiveObject  # r/r~/receive/receive~/catch~
+from .PdRouteObject import PdRouteObject  # route
+from .PdSelectObject import PdSelectObject  # select/sel
+from .PdSendObject import PdSendObject  # s/s~/send/send~/throw~
+from .PdTableObject import PdTableObject  # table
+from .PdTriggerObject import PdTriggerObject  # trigger/t
+from .PdUnpackObject import PdUnpackObject  # unpack
 
 
 class PdParser:
@@ -93,7 +92,7 @@ class PdParser:
         """
         num_canvas = -1
         hv_arg_dict = OrderedDict()
-        hv_arg_list: Optional[list] = None
+        hv_arg_list: list | None = None
         with open(pd_path, "r") as f:
             for li in f:
                 if li.startswith("#N canvas"):
@@ -148,7 +147,7 @@ class PdParser:
         ).absolute()
         return self.add_absolute_search_directory(search_dir)
 
-    def find_abstraction_path(self, local_dir: Path, abs_name: str) -> Optional[Path]:
+    def find_abstraction_path(self, local_dir: Path, abs_name: str) -> Path | None:
         """ Finds the full path for an abstraction.
             Checks the local directory first, then all declared paths.
         """
@@ -171,11 +170,11 @@ class PdParser:
     def graph_from_file(
         self,
         file_path: Path,
-        obj_args: Optional[list] = None,
+        obj_args: list | None = None,
         pos_x: int = 0,
         pos_y: int = 0,
         is_root: bool = True,
-        pd_graph_class: Type[PdGraph] = PdGraph
+        pd_graph_class: type[PdGraph] = PdGraph
     ) -> Any:
         """ Instantiate a PdGraph from a file.
             Note that obj_args does not include $0.
@@ -228,7 +227,7 @@ class PdParser:
         pos_x: int = 0,
         pos_y: int = 0,
         is_root: bool = False,
-        pd_graph_class: Type[PdGraph] = PdGraph
+        pd_graph_class: type[PdGraph] = PdGraph
     ) -> Any:
         """ Instantiate a PdGraph from an existing canvas.
             Note that graph_args includes $0.
@@ -237,7 +236,7 @@ class PdParser:
             @param canvas_line  The "#N canvas" which initiates this canvas.
             @param pd_graph_class  The python class to handle specific graph types
         """
-        obj_array: Optional[HeavyObject] = None  # an #A (table) object which is currently being parsed
+        obj_array: HeavyObject | None = None  # an #A (table) object which is currently being parsed
 
         def finalize_array(array: HeavyObject) -> None:
             declared_size = array.obj_dict["size"]
@@ -263,6 +262,8 @@ class PdParser:
         msg_send: dict = {}
         gui_send: dict = {}
         gui_recv: dict = {}
+        pd_index_to_graph_indices: dict[int, list[int]] = {}
+        pd_obj_counter: int = 0
 
         # parse and add all Heavy arguments to the graph
         for li in file_hv_arg_dict[canvas_line]:
@@ -291,7 +292,9 @@ class PdParser:
                             pd_path=pd_path,
                             pos_x=int(line[2]),
                             pos_y=int(line[3]))
-                        g.add_object(x)
+                        index = g.add_object(x)
+                        pd_index_to_graph_indices[pd_obj_counter] = [index]
+                        pd_obj_counter += 1
 
                 elif line[0] == "#X":
                     if line[1] == "restore":
@@ -337,6 +340,7 @@ class PdParser:
                             obj_args=[" ".join(line[4:])],
                             pos_x=int(line[2]),
                             pos_y=int(line[3])))
+                        pd_obj_counter += 1
 
                     elif line[1] == "obj":
                         x = None  # a PdObject
@@ -361,6 +365,7 @@ class PdParser:
                                 obj_args=["null object placeholder"],
                                 pos_x=int(line[2]),
                                 pos_y=int(line[3])))
+                            pd_obj_counter += 1
                             continue
 
                         if obj_type in ('block~',):
@@ -373,6 +378,7 @@ class PdParser:
                                 obj_args=[f"{obj_type} object placeholder"],
                                 pos_x=int(line[2]),
                                 pos_y=int(line[3])))
+                            pd_obj_counter += 1
                             continue
 
                         # do we have an abstraction for this object?
@@ -493,12 +499,44 @@ class PdParser:
 
                         # is this an object that must be programatically parsed?
                         elif obj_type in self.__PD_CLASSES:
-                            self.obj_counter[obj_type] += 1
-                            obj_class = self.__PD_CLASSES[obj_type]
-                            x = obj_class(
-                                obj_type,
-                                obj_args,
-                                pos_x=int(line[2]), pos_y=int(line[3]))
+
+                            # split expressions into separate objects
+                            if obj_type in ['expr', 'expr~']:
+                                parts = " ".join(obj_args).split("\\;")
+                                expressions = [p.strip() for p in parts if p.strip()]
+                                if obj_type == 'expr':
+                                    # only expr seems to require this (see tests)
+                                    expressions.reverse()
+                                split_indices = []
+
+                                # find the highest inlet reference across all expressions
+                                all_args = " ".join(expressions)
+                                max_inlet = max(
+                                    (int(m[2:]) for m in re.findall(r'\$[fisv]\d+', all_args)),
+                                    default=1
+                                )
+
+                                if max_inlet > 100:
+                                    g.add_error("Heavy expr supports up to 100 variables")
+
+                                for i in expressions:
+                                    self.obj_counter[obj_type] += 1
+                                    obj_class = self.__PD_CLASSES[obj_type]
+                                    x = obj_class(obj_type, [i], pos_x=int(line[2]), pos_y=int(line[3]))
+                                    x.num_inlets = max_inlet  # override with the shared inlet count
+                                    assert x is not None
+                                    split_indices.append(g.add_object(x))
+
+                                pd_index_to_graph_indices[pd_obj_counter] = split_indices
+                                pd_obj_counter += 1
+                                continue
+                            else:
+                                self.obj_counter[obj_type] += 1
+                                obj_class = self.__PD_CLASSES[obj_type]
+                                x = obj_class(
+                                    obj_type,
+                                    obj_args,
+                                    pos_x=int(line[2]), pos_y=int(line[3]))
 
                         elif self.__is_float(obj_type):
                             # parse float literals
@@ -508,6 +546,14 @@ class PdParser:
                                 obj_args=[float(obj_type)],
                                 pos_x=int(line[2]), pos_y=int(line[3]))
 
+                        # is this a local faust patch referenced by its name?
+                        elif (pd_path.parent / f"{obj_type.strip('~')}.dsp").exists():
+                            self.obj_counter["faustgen2~"] += 1
+                            obj_class = self.__PD_CLASSES["faustgen2~"]
+                            x = obj_class(
+                                "faustgen2~",
+                                [obj_type.strip('~')],
+                                pos_x=int(line[2]), pos_y=int(line[3]))
                         else:
                             g.add_error(
                                 f"Don't know how to parse object \"{obj_type}\". Is it an "
@@ -520,21 +566,25 @@ class PdParser:
 
                         assert x is not None
                         index = g.add_object(x)
+                        pd_index_to_graph_indices[pd_obj_counter] = [index]
+                        pd_obj_counter += 1
 
                         # add gui send/receive objects
                         arg_index = {
-                            "nbx":       (6, 7),
-                            "vsl":       (6, 7),
-                            "hsl":       (6, 7),
-                            "vradio":    (4, 5),
-                            "hradio":    (4, 5),
-                            "bng":       (4, 5),
-                            "tgl":       (2, 3),
-                            "knob":      (5, 6),
-                            "else/knob": (5, 6),
+                            "nbx":          (6, 7),
+                            "vsl":          (6, 7),
+                            "hsl":          (6, 7),
+                            "vradio":       (4, 5),
+                            "hradio":       (4, 5),
+                            "bng":          (4, 5),
+                            "tgl":          (2, 3),
+                            "knob":         (5, 6),
+                            "else/knob":    (5, 6),
+                            "popmenu":      (7, 6),
+                            "else/popmenu": (7, 6),
                         }
 
-                        if obj_type in arg_index.keys():
+                        if obj_type in arg_index:
                             send_index = arg_index[obj_type][0]
                             recv_index = arg_index[obj_type][1]
 
@@ -556,6 +606,8 @@ class PdParser:
                             pos_x=int(line[2]), pos_y=int(line[3]),
                             is_root=False)
                         index = g.add_object(x)
+                        pd_index_to_graph_indices[pd_obj_counter] = [index]
+                        pd_obj_counter += 1
 
                         # symbolatom is not supported
                         # due to symbol/__var implementation
@@ -601,6 +653,8 @@ class PdParser:
                             pos_y=int(line[3]))
 
                         index = g.add_object(msg)
+                        pd_index_to_graph_indices[pd_obj_counter] = [index]
+                        pd_obj_counter += 1
 
                         if len(msg.obj_dict) > 0:
                             msg_send[index] = []
@@ -609,11 +663,30 @@ class PdParser:
                                 msg_send[index].append(remote)
 
                     elif line[1] == "connect":
-                        g.add_parsed_connection(
-                            from_index=int(line[2]),
-                            from_outlet=int(line[3]),
-                            to_index=int(line[4]),
-                            to_inlet=int(line[5]))
+                        from_pd = int(line[2])
+                        from_outlet = int(line[3])
+                        to_pd = int(line[4])
+                        to_inlet = int(line[5])
+
+                        # remap outlet: outlet N -> split object N, outlet 0
+                        from_graph_indices = pd_index_to_graph_indices.get(from_pd)
+                        if from_graph_indices is not None and len(from_graph_indices) > 1:
+                            if from_outlet < len(from_graph_indices):
+                                from_index = from_graph_indices[from_outlet]
+                            else:
+                                from_index = from_graph_indices[0]
+                            from_outlet = 0
+                        else:
+                            from_index = from_graph_indices[0] if from_graph_indices else from_pd
+
+                        # fan out inlet connections to all split objects
+                        to_graph_indices = pd_index_to_graph_indices.get(to_pd)
+                        if to_graph_indices is not None and len(to_graph_indices) > 1:
+                            for to_index in to_graph_indices:
+                                g.add_parsed_connection(from_index, from_outlet, to_index, to_inlet)
+                        else:
+                            to_index = to_graph_indices[0] if to_graph_indices else to_pd
+                            g.add_parsed_connection(from_index, from_outlet, to_index, to_inlet)
 
                     elif line[1] == "declare":
                         if not is_root:
@@ -661,7 +734,7 @@ class PdParser:
             # bubble the Exception back to the root graph where the graph
             # will be returned
             if not g.is_root:
-                raise e
+                raise
             else:
                 # NOTE(mhroth): should the exception be added as an error?
                 # Sometimes it's all that we have, so perhaps it's a good idea.
@@ -729,11 +802,12 @@ class PdParser:
         return resolved_obj_args
 
     # a mapping of Pd objects to the classes that will parse them
-    __PD_CLASSES = {
+    __PD_CLASSES: ClassVar[dict[str, type]] = {
         "adc~": PdAudioIoObject,
         "dac~": PdAudioIoObject,
         "expr": PdExprObject,
         "expr~": PdExprObject,
+        "faustgen2~": PdFaustObject,
         "inlet": PdLetObject,
         "inlet~": PdLetObject,
         "outlet": PdLetObject,
@@ -770,7 +844,7 @@ class PdParser:
         try:
             float(x)
             return True
-        except Exception:
+        except ValueError:
             return False
 
     def __create_send_recv(
@@ -781,11 +855,11 @@ class PdParser:
         gui_recv: dict
     ) -> PdGraph:
         # parse remote messages
-        for index in msg_send.keys():
+        for index, remotes in msg_send.items():
             first_msg = g.get_object(index)
             conns = first_msg.get_inlet_connections()
 
-            for remote in msg_send[index]:
+            for remote in remotes:
                 self.obj_counter["msg"] += 1
                 msg = PdMessageObject("msg", [" ".join(msg for msg in remote["message"])])
                 msg_index = g.add_object(msg)
@@ -803,17 +877,17 @@ class PdParser:
                 g.add_parsed_connection(msg_index, 0, send_index, 0)
 
         # parse gui sends
-        for index in gui_send.keys():
+        for index, receivers in gui_send.items():
             self.obj_counter["send"] += 1
-            send = PdSendObject('send', gui_send[index].split())
+            send = PdSendObject('send', receivers.split())
             send_index = g.add_object(send)
 
             g.add_parsed_connection(index, 0, send_index, 0)
 
         # parse gui receives
-        for index in gui_recv.keys():
+        for index, receivers in gui_recv.items():
             self.obj_counter["receive"] += 1
-            recv = PdReceiveObject('receive', gui_recv[index].split())
+            recv = PdReceiveObject('receive', receivers.split())
             recv_index = g.add_object(recv)
 
             g.add_parsed_connection(recv_index, 0, index, 0)

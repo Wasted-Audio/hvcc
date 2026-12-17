@@ -14,13 +14,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-from typing import Optional, Dict
-
-from .HeavyIrObject import HeavyIrObject
-from .HeavyLangObject import HeavyLangObject
-from .HeavyGraph import HeavyGraph
 
 from hvcc.types.Lang import LangLetType
+
+from .HeavyGraph import HeavyGraph
+from .HeavyIrObject import HeavyIrObject
+from .HeavyLangObject import HeavyLangObject
 
 
 class HLangAdc(HeavyLangObject):
@@ -30,9 +29,9 @@ class HLangAdc(HeavyLangObject):
     def __init__(
         self,
         obj_type: str,
-        args: Dict,
+        args: dict,
         graph: 'HeavyGraph',
-        annotations: Optional[Dict] = None
+        annotations: dict | None = None
     ) -> None:
         assert obj_type == "adc"
         super().__init__(obj_type, args, graph,
@@ -43,8 +42,8 @@ class HLangAdc(HeavyLangObject):
     def _resolved_outlet_type(self, outlet_index: int = 0) -> LangLetType:
         return "~f>"
 
-    def reduce(self) -> tuple:
-        objects = set()
+    def reduce(self) -> tuple[list, list]:
+        objects = []
         connections = []
 
         # reduce a HeavyLang adc to a number of individual HeavyIR __inlet objects
@@ -54,7 +53,7 @@ class HLangAdc(HeavyLangObject):
                     "index": 127 + channel_index
                 })
                 x.outlet_buffers[0] = ("input", channel_index - 1)  # channel indicies are one-indexed
-                objects.add(x)
+                objects.append(x)
 
                 for c in self.outlet_connections[i]:
                     connections.append((c, [c.copy(from_object=x, outlet_index=0)]))

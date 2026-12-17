@@ -1,4 +1,4 @@
-# Supported vanilla objects
+# Supported PD objects and abstractions
 
 These are all the objects that hvcc is able to parse.
 
@@ -48,8 +48,7 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | delay | does not accept tempo messages or unit argument |
 | div | |
 | exp | |
-| expr | except some functions. <sup>3</sup> Only supports a single expression. Does not support symbol input. |
-| else/knob | converted to `[f ]` <sup>2</sup> |
+| expr | except some functions. <sup>3</sup> Does not support symbol input. |
 | f | |
 | float | |
 | floatatom | converted to `[f ]` <sup>2</sup> |
@@ -60,6 +59,7 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | inlet | |
 | int | |
 | line | |
+| list | only accepts operation argument <sup>4</sup> |
 | loadbang | |
 | log | |
 | makenote | |
@@ -97,14 +97,14 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | select | right inlet not supported |
 | send | |
 | sin | |
-| soundfiler | only some generators <sup>4</sup> |
+| soundfiler | only some generators <sup>5</sup> |
 | spigot | |
 | sqrt | |
 | stripnote | |
 | swap | |
 | symbol | |
 | symbolatom | |
-| t | |
+| t | does not support `l/list` or `p/pointer` arguments |
 | table | |
 | tabread | |
 | tabwrite | |
@@ -113,17 +113,18 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | timer | does not accept tempo messages or unit argument |
 | touchin | only some generators <sup>1</sup> |
 | touchout | only some generators <sup>1</sup> |
-| trigger | |
+| trigger | does not support `l/list` or `p/pointer` arguments |
 | unpack | no initialization e.g. `[unpack 0 0]` |
 | until | |
 | vradio | converted to `[f ]` <sup>2</sup> |
 | vsl | converted to `[f ]` <sup>2</sup> |
 | wrap | |
 
-1. Midi i/o objects are currently only supported for [dpf](../../generators/dpf.md), [daisy](../../generators/daisy.md) and [owl](../../generators/owl.md)
+1. Midi i/o objects are currently only supported for [daisy](../../generators/daisy.md), [dpf](../../generators/dpf.md), [javascript](../../generators/javascript.md), and [owl](../../generators/owl.md)
 2. Supports setting send/receive configuration, see [Getting Started](../../getting-started/patching.md#gui-objects)
-1. Does not support: `size()`, `sum()`, `Sum()`, `avg()`, `Avg()`, `mtof()`, `ftom()`, `dbtorms()`, `rmstodb()`, `powtodb()`, `dbtopow()`, `symbol()`, `sym()`, `tolower()`, `toupper()`, `strcat()`, `strncat()`, `strlen()`, `strcspn()`, `strbrk()`, `strcmp()`, `strcasecmp()`, `strncmp()`,`strncasecmp()`, `var()`
-2. `[soundfiler]` is currently only supported for [dpf](03.gen.dpf.md)
+3. Does not support: `size()`, `sum()`, `Sum()`, `avg()`, `Avg()`, `mtof()`, `ftom()`, `dbtorms()`, `rmstodb()`, `powtodb()`, `dbtopow()`, `symbol()`, `sym()`, `tolower()`, `toupper()`, `strcat()`, `strncat()`, `strlen()`, `strcspn()`, `strbrk()`, `strcmp()`, `strcasecmp()`, `strncmp()`,`strncasecmp()`, `var()`
+4. Does not support tosymbol/fromsymbol.
+5. `[soundfiler]` is currently only supported for [dpf](03.gen.dpf.md)
 
 ## Signal Objects
 
@@ -154,7 +155,7 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | delwrite~ | |
 | env~ | |
 | exp~ | |
-| expr~ | except some functions.<sup>1</sup> Only supports a single expression and signal inputs. Does not work with SIMD optimizations! |
+| expr~ | except some functions.<sup>1</sup> Only supports signal inputs. Does not work with SIMD optimizations! |
 | ftom~ | |
 | hilbert~ | |
 | hip~ | |
@@ -191,6 +192,7 @@ Here is a list of [unsupported Pd objects](unsupported.md).
 | tabread4~ | right inlet does not do anything |
 | tabread~ | |
 | tabwrite~ | |
+| threshold~ | |
 | throw~ | |
 | vcf~ | |
 | vd~ | |
@@ -237,7 +239,11 @@ Objects ported from other PD externals
 
 | object | limitations |
 | --- | --- |
+| else/knob | converted to `[f ]` <sup>1</sup> |
+| else/popmenu | converted to `[f ]` <sup>1</sup> |
 | pdnam~ | only supports WaveNet models Nano, Feather, Lite, and Standard |
+
+1. Supports setting send/receive configuration, see [Getting Started](../../getting-started/patching.md#gui-objects)
 
 ## Supported Abstractions
 
