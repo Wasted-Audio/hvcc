@@ -325,7 +325,7 @@ class ir2c:
                 gen_impl_files.append(c_impl)
 
             if o.type == "__faustgen2~":
-                header = gen_faust(obj_id, o.args)
+                header = gen_faust(o.args)
                 if header is not None:
                     gen_header_files.append(header)
 

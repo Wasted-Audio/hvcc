@@ -84,7 +84,7 @@ def test_gen_faust(monkeypatch, tmp_path):
     monkeypatch.setattr(signal_faust, "call_faust", fake_call_faust)
 
     header_name, source = signal_faust.gen_faust(
-        "abc", {"faust_id": 123, "faust_patch": str(tmp_path / "gain")}
+        {"faust_id": 123, "faust_patch": str(tmp_path / "gain")}
     )
 
     assert header_name == "faust_123.h"

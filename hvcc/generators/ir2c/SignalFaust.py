@@ -97,7 +97,7 @@ class SignalFaust(HeavyObject):
         return impl_name, impl_str
 
 
-def gen_faust(id: str, args: dict) -> tuple[str, str]:
+def gen_faust(args: dict) -> tuple[str, str]:
     header_name = f"faust_{args['faust_id']}.h"
     faust_args = [
         "-a", str(Path(__file__).parent / "templates/faust_dsp.h"),
