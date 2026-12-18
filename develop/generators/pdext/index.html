@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../img/favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -51,7 +51,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1254,6 +1254,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compilation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2122,6 +2133,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#compilation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2160,6 +2182,9 @@
 <p>All outgoing control messages must be passed to a send object with the name <code>[s HV_TO_PD @hv_param]</code>. If your outgoing message is more than 2 atoms and starts with a <code>symbol</code> it will output as a <code>list</code> object. If it starts with a float it is a regular multi atom message. All other single atom values will output as their corresponding types respectively.</p>
 <h2 id="print-hook">Print Hook</h2>
 <p>It is possible to directly print to the console of pd from inside the external. The print hook is prepended with the external name and a timestamp in ms since the start of the external object: <code>[printtest~ @ 500ms] print: something</code>.</p>
+<h2 id="example">Example</h2>
+<p>A full example with the features discussed so far would be:</p>
+<p><img alt="Volume example" src="../../img/docs_pdext_patch.png" /></p>
 <h2 id="compilation">Compilation</h2>
 <p>This generator creates a Makefile that builds on <a href="https://github.com/pure-data/pd-lib-builder">pd-lib-builder</a> and requires <code>make</code> and a suitable C-compiler (gcc or clang) to build.</p>
 
