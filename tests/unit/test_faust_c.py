@@ -1,5 +1,7 @@
+import types
 from pathlib import Path
 
+import hvcc.generators.ir2c.SignalFaust as signal_faust
 from hvcc.generators.ir2c.SignalFaust import SignalFaust
 from hvcc.types.IR import IRBuffer, IRSignalList
 
@@ -65,3 +67,29 @@ def test_C_gen_impl():
 
     with open(Path(__file__).parent / "data/faust_gen_header.c", "r") as f:
         assert code + "\n" == f.read()
+
+
+def test_gen_faust(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_call_faust(dsp_file, faust_args, lang):
+        calls.append((dsp_file, faust_args, lang))
+        return types.SimpleNamespace(source="/* generated */")
+
+    monkeypatch.setattr(signal_faust, "call_faust", fake_call_faust)
+
+    header_name, source = signal_faust.gen_faust(
+        "abc", {"faust_id": 123, "faust_patch": str(tmp_path / "gain")}
+    )
+
+    assert header_name == "faust_123.h"
+    assert source == "/* generated */"
+    assert len(calls) == 1
+    dsp_file, faust_args, lang = calls[0]
+    assert dsp_file == str(tmp_path / "gain") + ".dsp"
+    assert faust_args == [
+        "-a", str(Path(signal_faust.__file__).parent / "templates/faust_dsp.h"),
+        "-cn", "fst_123_dsp",
+        "-single",
+    ]
+    assert lang == "c"
