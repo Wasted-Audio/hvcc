@@ -34,6 +34,9 @@ def test_C_onMessage():
     onMessage = SignalFaust.get_C_onMessage("faustgen", "abc", 0, {"faust_id": 123})
     assert onMessage[0] == "sFaust_123_onMessage(_c, &Context(_c)->sFaust_abc, 0, m);"
 
+    onMessage = SignalFaust.get_C_onMessage("faustgen", "abc", 3, {"faust_id": 123})
+    assert onMessage[0] == "sFaust_123_onMessage(_c, &Context(_c)->sFaust_abc, 3, m);"
+
 
 def test_C_process():
     siglist = IRSignalList(

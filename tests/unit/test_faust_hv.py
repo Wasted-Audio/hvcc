@@ -246,3 +246,27 @@ def test_faustgen_incorrect_connections(tmp_path: Path):
 
     for err in notices.errors:
         assert err.enum == NotificationEnum.ERROR_UNSUPPORTED_CONNECTION
+
+
+def test_faustgen_missing_dsp(tmp_path: Path):
+    pd_path = tmp_path / "faust_missing_dsp.pd"
+    pd_path.write_text(
+        """#N canvas 827 239 734 565 12;
+#X obj 144 126 faustgen2~ missing;
+"""
+    )
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+
+    assert notices.errors[0].enum == NotificationEnum.ERROR_GENERIC
+    assert notices.errors[0].message.endswith(f"Faust patch not found: {tmp_path}/missing.dsp")
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.args["faust_id"] == 0
+    assert obj.args["faust_patch"] == "missing"
+    assert obj.args["num_inlets"] == 0
+    assert obj.args["num_outlets"] == 0
