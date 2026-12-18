@@ -5,8 +5,12 @@
 
 import types
 from pathlib import Path
+from subprocess import CalledProcessError
+
+import pytest
 
 import hvcc.generators.ir2c.SignalFaust as signal_faust
+from hvcc.generators.HeavyGenException import HeavyGenException
 from hvcc.generators.ir2c.SignalFaust import SignalFaust
 from hvcc.types.IR import IRBuffer, IRSignalList
 
@@ -58,7 +62,17 @@ def test_C_gen_header():
     assert header == "HvFaust_123.h"
 
     with open(Path(__file__).parent / "data/faust_gen_header.h", "r") as f:
-        assert code + "\n" == f.read()
+        assert code == f.read()
+
+    args = {
+        "faust_id": 123,
+        "num_inlets": 1,
+        "num_outlets": 1
+    }
+    header, code = SignalFaust.get_C_gen_header_code("faustgen", "abc", args)
+    assert header == "HvFaust_123.h"
+    with open(Path(__file__).parent / "data/faust_gen_header_nosig.h", "r") as f:
+        assert code == f.read()
 
 
 def test_C_gen_impl():
@@ -70,8 +84,19 @@ def test_C_gen_impl():
     impl, code = SignalFaust.get_C_gen_impl_code("faustgen", "abc", args)
     assert impl == "HvFaust_123.c"
 
-    with open(Path(__file__).parent / "data/faust_gen_header.c", "r") as f:
-        assert code + "\n" == f.read()
+    with open(Path(__file__).parent / "data/faust_gen_impl.c", "r") as f:
+        assert code == f.read()
+
+    args = {
+        "faust_id": 123,
+        "num_inlets": 1,
+        "num_outlets": 1
+    }
+    impl, code = SignalFaust.get_C_gen_impl_code("faustgen", "abc", args)
+    assert impl == "HvFaust_123.c"
+
+    with open(Path(__file__).parent / "data/faust_gen_impl_nosig.c", "r") as f:
+        assert code == f.read()
 
 
 def test_gen_faust(monkeypatch, tmp_path):
@@ -98,3 +123,14 @@ def test_gen_faust(monkeypatch, tmp_path):
         "-single",
     ]
     assert lang == "c"
+
+
+def test_gen_faust_fail(monkeypatch, tmp_path):
+    def fake_call_faust(dsp_file, faust_args, lang):
+        raise CalledProcessError(1, ["faust"])
+
+    monkeypatch.setattr(signal_faust, "call_faust", fake_call_faust)
+
+    with pytest.raises(HeavyGenException) as excinfo:
+        signal_faust.gen_faust({"faust_id": 123, "faust_patch": str(tmp_path / "gain")})
+        assert excinfo.value.message == "Cannot execute faust"

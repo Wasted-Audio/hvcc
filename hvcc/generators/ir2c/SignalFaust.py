@@ -69,7 +69,7 @@ class SignalFaust(HeavyObject):
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str]:
         header_name = f"HvFaust_{args['faust_id']}.h"
 
-        env = Environment()
+        env = Environment(keep_trailing_newline=True)
         env.loader = FileSystemLoader(
         Path(__file__).parent / "templates")
 
@@ -84,7 +84,7 @@ class SignalFaust(HeavyObject):
     @classmethod
     def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str]:
         impl_name = f"HvFaust_{args['faust_id']}.c"
-        env = Environment()
+        env = Environment(keep_trailing_newline=True)
         env.loader = FileSystemLoader(
         Path(__file__).parent / "templates")
 
