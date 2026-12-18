@@ -18,12 +18,23 @@ import argparse
 import os
 from pathlib import Path
 
+import pytest
+
+from faustdoctor.call_faust import ensure_faust_version, FaustVersion, FaustVersionError
+
 from tests.framework.base_signal import TestPdSignalBase
 
 
 class TestPdSignalFaustPatches(TestPdSignalBase):
     SCRIPT_DIR = Path(__file__).parent
     TEST_DIR = Path(Path(__file__).parent, "pd", "signal_faust")
+
+    try:
+        ensure_faust_version(FaustVersion(2, 70, 0))
+    except (FaustVersionError, ValueError) as e:
+        if os.environ.get("CI"):
+            pytest.fail(str(e))
+        pytest.skip("Faust is not installed or has incorrect version")
 
     def test_osc(self):
         self._test_signal_patch("test-osc.pd")
