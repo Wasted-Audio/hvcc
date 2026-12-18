@@ -71,7 +71,7 @@ class SignalFaust(HeavyObject):
 
         env = Environment()
         env.loader = FileSystemLoader(
-        Path(Path(__file__).parent, "templates"))
+        Path(__file__).parent / "templates")
 
         header_str = env.get_template("HvFaust.h").render(
             id=args["faust_id"],
@@ -86,7 +86,7 @@ class SignalFaust(HeavyObject):
         impl_name = f"HvFaust_{args['faust_id']}.c"
         env = Environment()
         env.loader = FileSystemLoader(
-        Path(Path(__file__).parent, "templates"))
+        Path(__file__).parent / "templates")
 
         impl_str = env.get_template("HvFaust.c").render(
             id=args["faust_id"],
