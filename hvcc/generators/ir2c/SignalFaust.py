@@ -40,7 +40,7 @@ class SignalFaust(HeavyObject):
 
     @classmethod
     def get_C_free(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
-        return [f"{cls.preamble}_{args['faust_id']}_free(&sFaust_{obj_id});"]
+        return [f"{cls.preamble}_{args['faust_id']}_free(&{cls.preamble}_{obj_id});"]
 
     @classmethod
     def get_C_init(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
@@ -66,7 +66,7 @@ class SignalFaust(HeavyObject):
         return [f"__hv_faust_{args['faust_id']}_f({', '.join(a)});"]
 
     @classmethod
-    def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
+    def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str]:
         header_name = f"HvFaust_{args['faust_id']}.h"
 
         env = Environment()
@@ -82,7 +82,7 @@ class SignalFaust(HeavyObject):
         return header_name, header_str
 
     @classmethod
-    def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
+    def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str]:
         impl_name = f"HvFaust_{args['faust_id']}.c"
         env = Environment()
         env.loader = FileSystemLoader(

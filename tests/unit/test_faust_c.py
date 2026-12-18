@@ -1,0 +1,67 @@
+from pathlib import Path
+
+from hvcc.generators.ir2c.SignalFaust import SignalFaust
+from hvcc.types.IR import IRBuffer, IRSignalList
+
+
+def test_C_struct():
+    struct = SignalFaust.get_C_struct("faustgen", {"faust_id": 123})
+    assert struct == "SignalFaust_123"
+
+
+def test_C_free():
+    free = SignalFaust.get_C_free("faustgen", "abc", {"faust_id": 123})
+    assert free[0] == "sFaust_123_free(&sFaust_abc);"
+
+
+def test_C_init():
+    init = SignalFaust.get_C_init("faustgen", "abc", {"faust_id": 123})
+    assert init[0] == "sFaust_123_init(&sFaust_abc, sampleRate);"
+
+
+def test_C_onMessage():
+    onMessage = SignalFaust.get_C_onMessage("faustgen", "abc", 0, {"faust_id": 123})
+    assert onMessage[0] == "sFaust_123_onMessage(_c, &Context(_c)->sFaust_abc, 0, m);"
+
+
+def test_C_process():
+    siglist = IRSignalList(
+        id="abc",
+        inputBuffers=[],
+        outputBuffers=[]
+    )
+
+    process = SignalFaust.get_C_process(siglist, "faustgen", "abc", {"faust_id": 123})
+    assert process[0] == "__hv_faust_123_f(&sFaust_abc);"
+
+    siglist.inputBuffers = [IRBuffer(type="input", index=0), IRBuffer(type="input", index=1)]
+    siglist.outputBuffers = [IRBuffer(type="output", index=0), IRBuffer(type="output", index=1)]
+
+    process = SignalFaust.get_C_process(siglist, "faustgen", "abc", {"faust_id": 123})
+    assert process[0] == "__hv_faust_123_f(&sFaust_abc, VIf(I0), VIf(I1), VOf(O0), VOf(O1));"
+
+
+def test_C_gen_header():
+    args = {
+        "faust_id": 123,
+        "num_inlets": 3,
+        "num_outlets": 3
+    }
+    header, code = SignalFaust.get_C_gen_header_code("faustgen", "abc", args)
+    assert header == "HvFaust_123.h"
+
+    with open(Path(__file__).parent / "data/faust_gen_header.h", "r") as f:
+        assert code + "\n" == f.read()
+
+
+def test_C_gen_impl():
+    args = {
+        "faust_id": 123,
+        "num_inlets": 3,
+        "num_outlets": 3
+    }
+    impl, code = SignalFaust.get_C_gen_impl_code("faustgen", "abc", args)
+    assert impl == "HvFaust_123.c"
+
+    with open(Path(__file__).parent / "data/faust_gen_header.c", "r") as f:
+        assert code + "\n" == f.read()
