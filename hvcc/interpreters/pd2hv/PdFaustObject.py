@@ -15,6 +15,7 @@
 
 from pathlib import Path
 
+from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.types.Heavy import Heavy, HvPos
 
 from .NotificationEnum import NotificationEnum
@@ -43,7 +44,8 @@ class PdFaustObject(PdObject):
         elif len(self.obj_args) > 1:
             self.add_error("Only a single patch argument is allowed")
 
-        self.faustpatch = self.obj_args[0] if len(self.obj_args) > 0 else ""
+        self.faust_patch = self.obj_args[0] if len(self.obj_args) > 0 else ""
+        self.faust_id = 0
 
     @staticmethod
     def _num_iolets(connections: dict) -> int:
@@ -66,11 +68,11 @@ class PdFaustObject(PdObject):
         return "-->" if outlet_index == 0 else "~f>"
 
     def validate_configuration(self) -> None:
-        if not self.faustpatch:
+        if not self.faust_patch:
             # already reported as a missing argument
             return
 
-        patch = Path(self.faustpatch).expanduser()
+        patch = Path(self.faust_patch).expanduser()
 
         if not patch.is_absolute():
             # a relative patch is relative to the Pd file the object lives in,
@@ -85,7 +87,10 @@ class PdFaustObject(PdObject):
             return
 
         # store the resolved absolute path to the Faust patch
-        self.faustpatch = str(patch)
+        self.faust_patch = str(patch)
+
+        # resolve an id for the patch as hvhash
+        self.faust_id = HeavyLangObject.get_hash(str(patch))
 
         for conn_type, connections in self._inlet_connections.items():
             expected = self.get_inlet_connection_type(int(conn_type))
@@ -105,7 +110,8 @@ class PdFaustObject(PdObject):
         return Heavy(
             type=f"__{self.obj_type}",
             args={
-                "faustpatch": self.faustpatch,
+                "faust_id": self.faust_id,
+                "faust_patch": self.faust_patch,
                 "num_inlets": self._num_iolets(self._inlet_connections),
                 "num_outlets": self._num_iolets(self._outlet_connections)
             },

@@ -5,6 +5,7 @@
 
 from pathlib import Path
 
+from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.interpreters.pd2hv.NotificationEnum import NotificationEnum
 from hvcc.interpreters.pd2hv.PdGraph import PdGraph
 from hvcc.interpreters.pd2hv.PdParser import PdParser
@@ -34,7 +35,8 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
+    assert obj.args["faust_id"] == HeavyLangObject.get_hash(str(faust_name))
 
     # relative path of faust patch
     pd_path = tmp_path / "faust_patch.pd"
@@ -51,7 +53,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name
     pd_path = tmp_path / "faust_patch_name.pd"
@@ -68,7 +70,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name in sub-path
     faust_patch = tmp_path / "examples" / "gain.dsp"
@@ -91,7 +93,7 @@ def test_faustgen_patch(tmp_path: Path):
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
     assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.args["faust_patch"] == str(faust_name)
 
 
 def test_faustgen_args_errors(tmp_path: Path):
@@ -244,3 +246,27 @@ def test_faustgen_incorrect_connections(tmp_path: Path):
 
     for err in notices.errors:
         assert err.enum == NotificationEnum.ERROR_UNSUPPORTED_CONNECTION
+
+
+def test_faustgen_missing_dsp(tmp_path: Path):
+    pd_path = tmp_path / "faust_missing_dsp.pd"
+    pd_path.write_text(
+        """#N canvas 827 239 734 565 12;
+#X obj 144 126 faustgen2~ missing;
+"""
+    )
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+
+    assert notices.errors[0].enum == NotificationEnum.ERROR_GENERIC
+    assert notices.errors[0].message.endswith(f"Faust patch not found: {tmp_path}/missing.dsp")
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.args["faust_id"] == 0
+    assert obj.args["faust_patch"] == "missing"
+    assert obj.args["num_inlets"] == 0
+    assert obj.args["num_outlets"] == 0

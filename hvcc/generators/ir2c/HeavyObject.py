@@ -38,7 +38,7 @@ class HeavyObject:
     })
 
     @classmethod
-    def get_C_struct(cls, obj_type: str = "") -> str:
+    def get_C_struct(cls, obj_type: str, args: dict) -> str:
         return cls.c_struct
 
     @classmethod
@@ -58,9 +58,9 @@ class HeavyObject:
         raise NotImplementedError("method get_C_init not implemented")
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return ["{0} {1}_{2};".format(
-            cls.get_C_struct(obj_type),
+            cls.get_C_struct(obj_type, args),
             cls.get_preamble(obj_type),
             obj_id)]
 
@@ -129,6 +129,10 @@ class HeavyObject:
 
     @classmethod
     def get_C_gen_header_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
+        return None
+
+    @classmethod
+    def get_C_gen_impl_code(cls, obj_type: str, obj_id: str, args: dict) -> tuple[str, str] | None:
         return None
 
     @classmethod

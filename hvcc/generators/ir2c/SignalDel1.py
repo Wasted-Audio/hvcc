@@ -36,7 +36,7 @@ class SignalDel1(HeavyObject):
         return {"HvSignalDel1.h", "HvSignalDel1.c"}
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return [f"SignalDel1 sDel1_{obj_id};"]
 
     @classmethod

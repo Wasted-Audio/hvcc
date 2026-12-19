@@ -41,12 +41,12 @@ class ControlExpr(HeavyObject):
         return [f"cExpr_init(&cExpr_{obj_id}, {eval_f});"]
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         """ (Per object) code that gets inserted into the header file
             Only if "ir[init]" == true
         """
 
-        lines = super().get_C_def(obj_type, obj_id)
+        lines = super().get_C_def(obj_type, obj_id, args)
         lines.append(f"static float {cls.preamble}_{obj_id}_evaluate(const float* args);")
         return lines
 

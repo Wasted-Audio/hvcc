@@ -31,6 +31,7 @@ pydantic = ">=2.9.1"
 pydantic-extra-types = "^2.10.6"
 arpeggio = "^2.0.2"
 pillow = "12.3.0"  # 13.x breaks py310 compat
+faustdoctor = "^0.2.0"
 
 [tool.poetry.group.dev.dependencies]
 numpy = "^2.0.1"
@@ -59,6 +60,10 @@ build-backend = "poetry.core.masonry.api"
 plugins = [
   "pydantic.mypy"
 ]
+
+[[tool.mypy.overrides]]
+module = ["faustdoctor.*"]
+follow_untyped_imports = true
 
 [tool.ruff]
 line-length = 120

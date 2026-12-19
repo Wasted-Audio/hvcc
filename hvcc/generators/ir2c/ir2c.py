@@ -56,6 +56,7 @@ from hvcc.generators.ir2c.SignalCPole import SignalCPole
 from hvcc.generators.ir2c.SignalDel1 import SignalDel1
 from hvcc.generators.ir2c.SignalEnvelope import SignalEnvelope
 from hvcc.generators.ir2c.SignalExpr import SignalExpr
+from hvcc.generators.ir2c.SignalFaust import SignalFaust, gen_faust
 from hvcc.generators.ir2c.SignalLine import SignalLine
 from hvcc.generators.ir2c.SignalLorenz import SignalLorenz
 from hvcc.generators.ir2c.SignalMath import SignalMath
@@ -89,6 +90,7 @@ class ir2c:
         "__cast_s": ControlCast,
         "__expr": ControlExpr,
         "__expr~": SignalExpr,
+        "__faustgen2~": SignalFaust,
         "__message": ControlMessage,
         "__system": ControlSystem,
         "__receive": ControlReceive,
@@ -143,7 +145,6 @@ class ir2c:
     # object types that are parsed into HeavyLang/HeavyIR, but have no C
     # implementation yet
     __NOT_IMPLEMENTED: Final[frozenset[str]] = frozenset({
-        "__faustgen2~"
     })
 
     @classmethod
@@ -245,6 +246,7 @@ class ir2c:
         class_header_lines = []
         class_impl_lines = []
         gen_header_files: list[tuple[str, str]] = []
+        gen_impl_files: list[tuple[str, str]] = []
 
         for obj_id in ir.init.order:
             o = ir.objects[obj_id]
@@ -256,7 +258,7 @@ class ir2c:
                 init_render = env.from_string(init).render(name=name)
                 init_list.append(init_render)
 
-            def_list.extend(obj_class.get_C_def(o.type, obj_id))
+            def_list.extend(obj_class.get_C_def(o.type, obj_id, o.args))
             free_list.extend(obj_class.get_C_free(o.type, obj_id, o.args))
 
         impl_list = []
@@ -317,6 +319,15 @@ class ir2c:
             if header is not None:
                 gen_header_files.append(header)
                 include_set.add(header[0])
+
+            c_impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
+            if c_impl is not None:
+                gen_impl_files.append(c_impl)
+
+            if o.type == "__faustgen2~":
+                header = gen_faust(o.args)
+                if header is not None:
+                    gen_header_files.append(header)
 
         # Render name into Expr~ impls
         obj_impl_lines = [env.from_string(line).render(name=name) for line in obj_impl_lines]
@@ -382,6 +393,11 @@ class ir2c:
         for file, head in gen_header_files:
             with open(Path(output_dir, file), "w") as f:
                 f.write(head)
+
+        # write extra implementations
+        for file, f_impl in gen_impl_files:
+            with open(Path(output_dir, file), "w") as f:
+                f.write(f_impl)
 
         # copy static files to output directory
         for f in file_set:

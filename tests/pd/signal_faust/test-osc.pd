@@ -1,0 +1,4 @@
+#N canvas 827 239 239 168 12;
+#X obj 43 61 faustgen2~ osc;
+#X obj 122 103 dac~ 1;
+#X connect 0 1 1 0;

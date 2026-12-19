@@ -27,7 +27,7 @@ class ControlSwitchcase(HeavyObject):
     preamble = "cSwichcase"
 
     @classmethod
-    def get_C_def(cls, obj_type: str, obj_id: str) -> list[str]:
+    def get_C_def(cls, obj_type: str, obj_id: str, args: dict) -> list[str]:
         return []
 
     @classmethod
