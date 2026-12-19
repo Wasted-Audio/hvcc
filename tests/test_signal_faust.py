@@ -38,6 +38,12 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
     def test_osc(self):
         self._test_signal_patch("test-osc.pd")
 
+    def test_stereo(self):
+        self._test_signal_patch("test-stereo.pd")
+
+    def test_dual(self):
+        self._test_signal_patch("test-dual.pd")
+
 
 def main():
     parser = argparse.ArgumentParser(
