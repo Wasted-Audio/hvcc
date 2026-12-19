@@ -1113,7 +1113,7 @@
     "outlets": [],
     "args": [{
         "name": "faust_id",
-        "value_type": "string",
+        "value_type": "int",
         "description": "A unique id for the faust object",
         "default": "",
         "required": true

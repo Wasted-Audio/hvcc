@@ -75,8 +75,8 @@ class SignalFaust(HeavyObject):
 
         header_str = env.get_template("HvFaust.h").render(
             id=args["faust_id"],
-            num_inputs=args["num_inlets"] - 1,
-            num_outputs=args["num_outlets"] - 1
+            num_inputs=max(0, args["num_inlets"] - 1),
+            num_outputs=max(0, args["num_outlets"] - 1)
         )
 
         return header_name, header_str
@@ -90,8 +90,8 @@ class SignalFaust(HeavyObject):
 
         impl_str = env.get_template("HvFaust.c").render(
             id=args["faust_id"],
-            num_inputs=args["num_inlets"] - 1,
-            num_outputs=args["num_outlets"] - 1
+            num_inputs=max(0, args["num_inlets"] - 1),
+            num_outputs=max(0, args["num_outlets"] - 1)
         )
 
         return impl_name, impl_str
