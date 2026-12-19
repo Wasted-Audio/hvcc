@@ -16,6 +16,7 @@
 */
 
 #include "MidiFile.h"
+#include <cstdint>
 #include <iostream>
 
 using namespace std;

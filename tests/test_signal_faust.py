@@ -19,8 +19,7 @@ import os
 from pathlib import Path
 
 import pytest
-
-from faustdoctor.call_faust import ensure_faust_version, FaustVersion, FaustVersionError
+from faustdoctor.call_faust import FaustVersion, FaustVersionError, ensure_faust_version
 
 from tests.framework.base_signal import TestPdSignalBase
 

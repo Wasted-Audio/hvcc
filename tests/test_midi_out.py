@@ -33,7 +33,7 @@ class TestPdMIDIOutPatches(TestPdMIDIBase):
             "-o create_test_midi ; " \
             "./create_test_midi"
 
-        result = subprocess.run(command, capture_output=True, text=True, shell=True)
+        result = subprocess.run(command, capture_output=True, text=True, shell=True, check=False)
         if result.returncode != 0:
             raise RuntimeError(f"create_test_midi failed:\n{result.stdout}\n{result.stderr}")
 
