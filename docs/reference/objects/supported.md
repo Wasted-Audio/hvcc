@@ -216,6 +216,7 @@ Objects ported from [cyclone](https://github.com/porres/pd-cyclone) library.
 | bitnot~ | only supports mode 1 |
 | bitsafe~ | |
 | bitxor~ | only supports mode 1 |
+| cartopol~ | |
 | cosh~ | |
 | cosx~ | |
 | equals~ | alias: ==~ |
@@ -224,6 +225,7 @@ Objects ported from [cyclone](https://github.com/porres/pd-cyclone) library.
 | lessthaneq~ | alias: <=~ |
 | lessthan~ | alias: <~ |
 | notequals~ | alias: !=~ |
+| poltocar~ | |
 | sinh~ | |
 | sinx~ | |
 | tanh~ | |
@@ -250,7 +252,6 @@ These are commonly used - or built in - abstractions that consist of compatible 
 | else/above | |
 | else/add | |
 | else/avg | |
-| else/car2pol | |
 | else/sysrt.in | |
 | else/sysrt.out | |
 | else/trig2bang | |
