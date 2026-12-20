@@ -18,7 +18,6 @@ from pathlib import Path
 from subprocess import CalledProcessError
 
 from faustdoctor.call_faust import call_faust
-from faustdoctor.metadata import extract_metadata
 
 from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.types.Heavy import Heavy, HvPos
