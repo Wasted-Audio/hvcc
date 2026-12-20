@@ -13,13 +13,27 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+from functools import lru_cache
 from pathlib import Path
+from subprocess import CalledProcessError
+
+from faustdoctor.call_faust import call_faust
+from faustdoctor.metadata import extract_metadata
 
 from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.types.Heavy import Heavy, HvPos
 
 from .NotificationEnum import NotificationEnum
 from .PdObject import PdObject
+
+
+@lru_cache
+def _faust_io_counts(path: str, mtime: float, size: int) -> tuple[int, int]:
+    result = call_faust(str(path), ["-cn", "fst_dsp", "-single"], lang="c")
+    return (
+        int(result.docmd.findtext("inputs", "0")) + 1,
+        int(result.docmd.findtext("outputs", "0")) + 1
+    )
 
 
 class PdFaustObject(PdObject):
@@ -46,14 +60,6 @@ class PdFaustObject(PdObject):
 
         self.faust_patch = self.obj_args[0] if len(self.obj_args) > 0 else ""
         self.faust_id = 0
-
-    @staticmethod
-    def _num_iolets(connections: dict) -> int:
-        """ Returns the number of inlets/outlets needed to hold all connections.
-        """
-        if len(connections) == 0:
-            return 0
-        return max(int(index) for index in connections) + 1
 
     def get_inlet_connection_type(self, inlet_index: int) -> str | None:
         """ In faustgen2~ the first inlet is always for control messages.
@@ -107,13 +113,30 @@ class PdFaustObject(PdObject):
                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
     def to_hv(self) -> Heavy:
-        return Heavy(
+        hv = Heavy(
             type=f"__{self.obj_type}",
-            args={
-                "faust_id": self.faust_id,
-                "faust_patch": self.faust_patch,
-                "num_inlets": self._num_iolets(self._inlet_connections),
-                "num_outlets": self._num_iolets(self._outlet_connections)
-            },
             properties=HvPos(x=self.pos_x, y=self.pos_y)
         )
+        try:
+            path = Path(f"{self.faust_patch}.dsp").resolve()
+            st = path.stat()
+            faust_io = _faust_io_counts(str(path), st.st_mtime, st.st_size)
+            hv.args = {
+                "faust_id": self.faust_id,
+                "faust_patch": self.faust_patch,
+                "num_inlets": faust_io[0],
+                "num_outlets": faust_io[1]
+            }
+            return hv
+        except CalledProcessError as e:
+            self.add_error(f"Cannot execute faust: {e.stderr or e}")
+        except OSError as e:  # FileNotFoundError is a subclass
+            self.add_error(f"Cannot execute faust: {e}")
+
+        hv.args = {
+            "faust_id": self.faust_id,
+            "faust_patch": self.faust_patch,
+            "num_inlets": 0,
+            "num_outlets": 0
+        }
+        return hv

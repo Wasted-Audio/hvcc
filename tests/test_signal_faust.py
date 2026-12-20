@@ -41,6 +41,9 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
     def test_stereo(self):
         self._test_signal_patch("test-stereo.pd")
 
+    def test_stereo_unconnected(self):
+        self._test_signal_patch("test-stereo-unconnected.pd")
+
     def test_dual(self):
         self._test_signal_patch("test-dual.pd")
 

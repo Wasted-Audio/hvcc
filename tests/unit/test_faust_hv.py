@@ -207,7 +207,7 @@ def test_faustgen_mixed_inlets(tmp_path: Path):
     )
 
     assert faustgen_obj.args['num_inlets'] == 2
-    assert faustgen_obj.args['num_outlets'] == 0
+    assert faustgen_obj.args['num_outlets'] == 2
 
     inlet_types = {
         conn.conn_to.inlet: conn.type
