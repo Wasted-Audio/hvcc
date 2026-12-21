@@ -15,6 +15,7 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import argparse
+import shutil
 import os
 from pathlib import Path
 
@@ -82,11 +83,14 @@ def main():
     tester = TestPdSignalFaustPatches()
     tester.setUp()
 
-    out_dir = tester._run_hvcc(args.pd_path)
+    out_dir = tester._run_hvcc(Path(args.pd_path))
     assert out_dir is not None
-
     c_src_dir = out_dir / "c"
-    c_sources = [c_src_dir / c for c in os.listdir(c_src_dir) if c.endswith(".c")]
+
+    shutil.copy2(tester.SCRIPT_DIR / "src/test_signal.c", c_src_dir)
+    for name in ("tinywav.h", "tinywav.c"):
+        shutil.copy2(tester.SCRIPT_DIR / "src/tinywav" / name, c_src_dir)
+    c_sources = list(c_src_dir.iterdir())
 
     wav_path = tester.compile_and_run(
         c_sources,
