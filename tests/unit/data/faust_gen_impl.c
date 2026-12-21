@@ -4,9 +4,8 @@
 
 hv_size_t sFaust_123_init(SignalFaust_123 *o, double samplerate) {
     o->faust = newfst_123_dsp();
-    if (o->faust == NULL) {
-        return 0;
-    }
+    hv_assert(o->faust != NULL);
+
     initfst_123_dsp((fst_123_dsp *) o->faust, (int) samplerate);
     return (hv_size_t) sizeof(fst_123_dsp);
 }
