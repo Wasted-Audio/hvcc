@@ -33,7 +33,7 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
     except (FaustVersionError, ValueError) as e:
         if os.environ.get("CI"):
             pytest.fail(str(e))
-        pytest.skip("Faust is not installed or has incorrect version")
+        pytest.skip("Faust is not installed or has incorrect version", allow_module_level=True)
 
     def test_osc(self):
         self._test_signal_patch("test-osc.pd")
@@ -79,14 +79,18 @@ def main():
         action="count")
     args = parser.parse_args()
 
-    out_dir = TestPdSignalFaustPatches._run_hvcc(args.pd_path)
+    tester = TestPdSignalFaustPatches()
+    tester.setUp()
 
-    c_src_dir = Path(out_dir, "c")
-    c_sources = [Path(c_src_dir, c) for c in os.listdir(c_src_dir) if c.endswith(".c")]
+    out_dir = tester._run_hvcc(args.pd_path)
+    assert out_dir is not None
 
-    wav_path = TestPdSignalFaustPatches.compile_and_run(
-        out_dir,
+    c_src_dir = out_dir / "c"
+    c_sources = [c_src_dir / c for c in os.listdir(c_src_dir) if c.endswith(".c")]
+
+    wav_path = tester.compile_and_run(
         c_sources,
+        out_dir,
         args.samplerate,
         args.blocksize,
         args.numblocks,
