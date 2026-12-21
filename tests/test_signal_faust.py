@@ -15,8 +15,8 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 import argparse
-import shutil
 import os
+import shutil
 from pathlib import Path
 
 import pytest
