@@ -30,7 +30,7 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
 
     try:
         ensure_faust_version(FaustVersion(2, 70, 0))
-    except (FaustVersionError, ValueError) as e:
+    except (FaustVersionError, ValueError, OSError) as e:
         if os.environ.get("CI"):
             pytest.fail(str(e))
         pytest.skip("Faust is not installed or has incorrect version", allow_module_level=True)
