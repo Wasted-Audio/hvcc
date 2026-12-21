@@ -4,9 +4,8 @@
 
 hv_size_t sFaust_{{ id }}_init(SignalFaust_{{ id }} *o, double samplerate) {
     o->faust = newfst_{{ id }}_dsp();
-    if (o->faust == NULL) {
-        return 0;
-    }
+    hv_assert(o->faust != NULL);
+
     initfst_{{ id }}_dsp((fst_{{id}}_dsp *) o->faust, (int) samplerate);
     return (hv_size_t) sizeof(fst_{{ id }}_dsp);
 }
