@@ -107,7 +107,7 @@ def gen_faust(args: dict) -> tuple[str, str]:
 
     try:
         result = call_faust(f"{args['faust_patch']}.dsp", faust_args, lang="c")
-    except CalledProcessError as e:
+    except (CalledProcessError, OSError) as e:
         raise HeavyGenException(f"Cannot execute faust {e}")
 
     header_str = result.source
