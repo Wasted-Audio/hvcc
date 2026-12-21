@@ -247,6 +247,7 @@ class ir2c:
         class_impl_lines = []
         gen_header_files: list[tuple[str, str]] = []
         gen_impl_files: list[tuple[str, str]] = []
+        faust_ids: set[str] = set()
 
         for obj_id in ir.init.order:
             o = ir.objects[obj_id]
@@ -315,19 +316,26 @@ class ir2c:
                 o.type, obj_id, o.args
             ))
 
-            header = obj_cls.get_C_gen_header_code(o.type, obj_id, o.args)
-            if header is not None:
-                gen_header_files.append(header)
-                include_set.add(header[0])
+            is_duplicate_faust = (
+                # Make sure we build faust headers and impl only once
+                o.type == "__faustgen2~" and o.args["faust_id"] in faust_ids
+            )
 
-            c_impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
-            if c_impl is not None:
-                gen_impl_files.append(c_impl)
-
-            if o.type == "__faustgen2~":
-                header = gen_faust(o.args)
+            if not is_duplicate_faust:
+                header = obj_cls.get_C_gen_header_code(o.type, obj_id, o.args)
                 if header is not None:
                     gen_header_files.append(header)
+                    include_set.add(header[0])
+
+                c_impl = obj_cls.get_C_gen_impl_code(o.type, obj_id, o.args)
+                if c_impl is not None:
+                    gen_impl_files.append(c_impl)
+
+                if o.type == "__faustgen2~":
+                    faust_ids.add(o.args["faust_id"])
+                    header = gen_faust(o.args)
+                    if header is not None:
+                        gen_header_files.append(header)
 
         # Render name into Expr~ impls
         obj_impl_lines = [env.from_string(line).render(name=name) for line in obj_impl_lines]
