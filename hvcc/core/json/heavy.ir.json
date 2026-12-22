@@ -1103,7 +1103,7 @@
       "required": true
     }]
   },
-  "__faustgen2~": {
+  "__faustgen~": {
     "inlets": [],
     "ir": {
       "control": true,

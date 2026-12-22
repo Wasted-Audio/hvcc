@@ -6,7 +6,7 @@ Next Release
 
 Features:
 
-* Allow `faustgen2~` object in `pd2hv` and `hv2ir` compiler stages. Will give an error in `ir2c`
+* Support `faustgen2~` object (does not support control messages)
 
 Bugfixes:
 

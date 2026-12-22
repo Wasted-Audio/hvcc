@@ -90,7 +90,7 @@ class ir2c:
         "__cast_s": ControlCast,
         "__expr": ControlExpr,
         "__expr~": SignalExpr,
-        "__faustgen2~": SignalFaust,
+        "__faustgen~": SignalFaust,
         "__message": ControlMessage,
         "__system": ControlSystem,
         "__receive": ControlReceive,
@@ -247,7 +247,7 @@ class ir2c:
         class_impl_lines = []
         gen_header_files: list[tuple[str, str]] = []
         gen_impl_files: list[tuple[str, str]] = []
-        faust_ids: set[str] = set()
+        faust_ids: set[int] = set()
 
         for obj_id in ir.init.order:
             o = ir.objects[obj_id]
@@ -318,7 +318,7 @@ class ir2c:
 
             is_duplicate_faust = (
                 # Make sure we build faust headers and impl only once
-                o.type == "__faustgen2~" and o.args["faust_id"] in faust_ids
+                o.type == "__faustgen~" and o.args["faust_id"] in faust_ids
             )
 
             if not is_duplicate_faust:
@@ -331,7 +331,7 @@ class ir2c:
                 if c_impl is not None:
                     gen_impl_files.append(c_impl)
 
-                if o.type == "__faustgen2~":
+                if o.type == "__faustgen~":
                     faust_ids.add(o.args["faust_id"])
                     header = gen_faust(o.args)
                     if header is not None:

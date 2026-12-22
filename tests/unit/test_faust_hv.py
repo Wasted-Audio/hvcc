@@ -34,7 +34,7 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
+    assert obj.type == "__faustgen~"
     assert obj.args["faust_patch"] == str(faust_name)
     assert obj.args["faust_id"] == HeavyLangObject.get_hash(str(faust_name))
 
@@ -52,7 +52,7 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
+    assert obj.type == "__faustgen~"
     assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name
@@ -69,7 +69,7 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
+    assert obj.type == "__faustgen~"
     assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name in sub-path
@@ -92,7 +92,7 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
+    assert obj.type == "__faustgen~"
     assert obj.args["faust_patch"] == str(faust_name)
 
 
@@ -156,7 +156,7 @@ def test_faustgen_iolets(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     faustgen_id, faustgen_obj = next(
-        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen2~"
+        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen~"
     )
 
     inlet_types = {
@@ -203,7 +203,7 @@ def test_faustgen_mixed_inlets(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     faustgen_id, faustgen_obj = next(
-        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen2~"
+        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen~"
     )
 
     assert faustgen_obj.args['num_inlets'] == 2

@@ -30,7 +30,7 @@ class HIrFaust(HeavyIrObject):
         graph: HeavyGraph | None = None,
         annotations: dict | None = None
     ) -> None:
-        assert obj_type == "__faustgen2~"
+        assert obj_type == "__faustgen~"
         assert args is not None
         super().__init__(obj_type, args=args, graph=graph,
                          num_inlets=args["num_inlets"] if args is not None else 1,
