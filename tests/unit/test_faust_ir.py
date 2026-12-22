@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from hvcc.core.hv2ir.hv2ir import hv2ir
 from hvcc.interpreters.pd2hv.pd2hv import pd2hv
 from hvcc.interpreters.pd2hv.PdParser import PdParser
@@ -45,6 +47,7 @@ def obj_id_from_type(ir: IRGraph, obj_type: str) -> str:
     )
 
 
+@pytest.mark.requires_faust
 def test_faustgen_ir_base(tmp_path: Path):
     faust_patch = tmp_path / "stereogain.dsp"
     faust_patch.write_text(
@@ -268,6 +271,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
     assert faust_entry.outputBuffers[0].type == "~f>"
 
 
+@pytest.mark.requires_faust
 def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     faust_patch = tmp_path / "gain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem

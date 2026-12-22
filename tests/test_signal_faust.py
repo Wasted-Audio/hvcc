@@ -9,21 +9,15 @@ import shutil
 from pathlib import Path
 
 import pytest
-from faustdoctor.call_faust import FaustVersion, FaustVersionError, ensure_faust_version
 
 from tests.framework.base_signal import TestPdSignalBase
+
+pytestmark = pytest.mark.requires_faust
 
 
 class TestPdSignalFaustPatches(TestPdSignalBase):
     SCRIPT_DIR = Path(__file__).parent
     TEST_DIR = Path(Path(__file__).parent, "pd", "signal_faust")
-
-    try:
-        ensure_faust_version(FaustVersion(2, 70, 0))
-    except (FaustVersionError, ValueError, OSError) as e:
-        if os.environ.get("CI"):
-            pytest.fail(str(e))
-        pytest.skip("Faust is not installed or has incorrect version", allow_module_level=True)
 
     def test_osc(self):
         self._test_signal_patch("test-osc.pd")

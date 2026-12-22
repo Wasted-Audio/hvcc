@@ -75,3 +75,8 @@ ignore = [
     "UP030",
     "UP032",
 ]
+
+[tool.pytest.ini_options]
+markers = [
+    "requires_faust: test needs the faust binary, minimum version 2.70.0",
+]

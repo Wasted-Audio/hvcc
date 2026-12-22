@@ -5,6 +5,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.interpreters.pd2hv.NotificationEnum import NotificationEnum
 from hvcc.interpreters.pd2hv.PdGraph import PdGraph
@@ -125,6 +127,7 @@ def test_faustgen_args_errors(tmp_path: Path):
     assert "Only a single patch argument is allowed" in notices.errors[0].message
 
 
+@pytest.mark.requires_faust
 def test_faustgen_iolets(tmp_path: Path):
     faust_patch = tmp_path / "stereogain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
@@ -176,6 +179,7 @@ def test_faustgen_iolets(tmp_path: Path):
     assert outlet_types == {0: "-->", 1: "~f>", 2: "~f>"}
 
 
+@pytest.mark.requires_faust
 def test_faustgen_mixed_inlets(tmp_path: Path):
     faust_patch = tmp_path / "gain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
