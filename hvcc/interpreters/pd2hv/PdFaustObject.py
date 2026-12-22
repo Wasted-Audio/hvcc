@@ -50,6 +50,7 @@ class PdFaustObject(PdObject):
         pos_y: int = 0
     ) -> None:
         assert obj_type == "faustgen2~"
+        obj_type = "faustgen~"
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
         if len(self.obj_args) == 0:
