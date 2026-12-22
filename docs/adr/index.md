@@ -11,3 +11,4 @@ Features that are large, or have a significant impact on other parts of the code
 - [ADR-007: Metamodule Generator](ADR-007-MetaModule-Generator.md)
 - [ADR-008: Unified GUI Object Order](ADR-008-Unified-GUI-Object-Order.md)
 - [ADR-009: Faust2Heavy Initial Support](ADR-009-Faust2Heavy-Initial-Support.md)
+- [ADR-010: Faust2Heavy Signal Processing](ADR-010-Faust2Heavy-Signal-Processing.md)
