@@ -48,6 +48,9 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
     def test_dual(self):
         self._test_signal_patch("test-dual.pd")
 
+    def test_double(self):
+        self._test_signal_patch("test-double.pd")
+
 
 def main():
     parser = argparse.ArgumentParser(
