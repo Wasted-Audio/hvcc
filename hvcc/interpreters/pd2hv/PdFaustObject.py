@@ -60,6 +60,7 @@ class PdFaustObject(PdObject):
 
         self.faust_patch = self.obj_args[0] if len(self.obj_args) > 0 else ""
         self.faust_id = 0
+        self.faust_io_counts = None
 
     def get_inlet_connection_type(self, inlet_index: int) -> str | None:
         """ In faustgen2~ the first inlet is always for control messages.
@@ -112,31 +113,22 @@ class PdFaustObject(PdObject):
                     self.add_error(f"Outlet {connect.outlet_index} expected type {expected}, got {connect.conn_type}",
                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
-    def to_hv(self) -> Heavy:
-        hv = Heavy(
-            type=f"__{self.obj_type}",
-            properties=HvPos(x=self.pos_x, y=self.pos_y)
-        )
         try:
-            path = Path(f"{self.faust_patch}.dsp").resolve()
-            st = path.stat()
-            faust_io = _faust_io_counts(str(path), st.st_mtime, st.st_size)
-            hv.args = {
-                "faust_id": self.faust_id,
-                "faust_patch": self.faust_patch,
-                "num_inlets": faust_io[0],
-                "num_outlets": faust_io[1]
-            }
-            return hv
+            st = dsp_path.stat()
+            self.faust_io_counts = _faust_io_counts(str(dsp_path), st.st_mtime, st.st_size)
         except CalledProcessError as e:
             self.add_error(f"Cannot execute faust: {e.stderr or e}")
         except OSError as e:  # FileNotFoundError is a subclass
             self.add_error(f"Cannot execute faust: {e}")
 
-        hv.args = {
-            "faust_id": self.faust_id,
-            "faust_patch": self.faust_patch,
-            "num_inlets": 0,
-            "num_outlets": 0
-        }
-        return hv
+    def to_hv(self) -> Heavy:
+        return Heavy(
+            type=f"__{self.obj_type}",
+            properties=HvPos(x=self.pos_x, y=self.pos_y),
+            args={
+                "faust_id": self.faust_id,
+                "faust_patch": self.faust_patch,
+                "num_inlets": self.faust_io_counts[0] if self.faust_io_counts else 0,
+                "num_outlets": self.faust_io_counts[1] if self.faust_io_counts else 0,
+            }
+        )
