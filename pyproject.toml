@@ -31,6 +31,7 @@ pydantic = ">=2.9.1"
 pydantic-extra-types = "^2.10.6"
 arpeggio = "^2.0.2"
 pillow = "12.3.0"  # 13.x breaks py310 compat
+faustdoctor = "^0.2.0"
 
 [tool.poetry.group.dev.dependencies]
 numpy = "^2.0.1"
@@ -60,6 +61,10 @@ plugins = [
   "pydantic.mypy"
 ]
 
+[[tool.mypy.overrides]]
+module = ["faustdoctor.*"]
+follow_untyped_imports = true
+
 [tool.ruff]
 line-length = 120
 exclude = [".tox", ".venv", "venv", "build", "examples", "hvcc/generators/ir2c/static/MicroNam/*"]
@@ -69,4 +74,9 @@ ignore = [
     "N999",
     "UP030",
     "UP032",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "requires_faust: test needs the faust binary, minimum version 2.70.0",
 ]

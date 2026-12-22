@@ -5,6 +5,9 @@
 
 from pathlib import Path
 
+import pytest
+
+from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.interpreters.pd2hv.NotificationEnum import NotificationEnum
 from hvcc.interpreters.pd2hv.PdGraph import PdGraph
 from hvcc.interpreters.pd2hv.PdParser import PdParser
@@ -33,8 +36,9 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.type == "__faustgen~"
+    assert obj.args["faust_patch"] == str(faust_name)
+    assert obj.args["faust_id"] == HeavyLangObject.get_hash(str(faust_name))
 
     # relative path of faust patch
     pd_path = tmp_path / "faust_patch.pd"
@@ -50,8 +54,8 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.type == "__faustgen~"
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name
     pd_path = tmp_path / "faust_patch_name.pd"
@@ -67,8 +71,8 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.type == "__faustgen~"
+    assert obj.args["faust_patch"] == str(faust_name)
 
     # faust patch as object name in sub-path
     faust_patch = tmp_path / "examples" / "gain.dsp"
@@ -90,8 +94,8 @@ def test_faustgen_patch(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     _, obj = next(iter(hv_graph.objects.items()))
-    assert obj.type == "__faustgen2~"
-    assert obj.args["faustpatch"] == str(faust_name)
+    assert obj.type == "__faustgen~"
+    assert obj.args["faust_patch"] == str(faust_name)
 
 
 def test_faustgen_args_errors(tmp_path: Path):
@@ -123,6 +127,7 @@ def test_faustgen_args_errors(tmp_path: Path):
     assert "Only a single patch argument is allowed" in notices.errors[0].message
 
 
+@pytest.mark.requires_faust
 def test_faustgen_iolets(tmp_path: Path):
     faust_patch = tmp_path / "stereogain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
@@ -154,7 +159,7 @@ def test_faustgen_iolets(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     faustgen_id, faustgen_obj = next(
-        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen2~"
+        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen~"
     )
 
     inlet_types = {
@@ -174,6 +179,7 @@ def test_faustgen_iolets(tmp_path: Path):
     assert outlet_types == {0: "-->", 1: "~f>", 2: "~f>"}
 
 
+@pytest.mark.requires_faust
 def test_faustgen_mixed_inlets(tmp_path: Path):
     faust_patch = tmp_path / "gain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
@@ -201,11 +207,11 @@ def test_faustgen_mixed_inlets(tmp_path: Path):
 
     hv_graph = graph.to_hv()
     faustgen_id, faustgen_obj = next(
-        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen2~"
+        (obj_id, obj) for obj_id, obj in hv_graph.objects.items() if obj.type == "__faustgen~"
     )
 
     assert faustgen_obj.args['num_inlets'] == 2
-    assert faustgen_obj.args['num_outlets'] == 0
+    assert faustgen_obj.args['num_outlets'] == 2
 
     inlet_types = {
         conn.conn_to.inlet: conn.type
@@ -244,3 +250,27 @@ def test_faustgen_incorrect_connections(tmp_path: Path):
 
     for err in notices.errors:
         assert err.enum == NotificationEnum.ERROR_UNSUPPORTED_CONNECTION
+
+
+def test_faustgen_missing_dsp(tmp_path: Path):
+    pd_path = tmp_path / "faust_missing_dsp.pd"
+    pd_path.write_text(
+        """#N canvas 827 239 734 565 12;
+#X obj 144 126 faustgen2~ missing;
+"""
+    )
+
+    graph = PdParser().graph_from_file(pd_path)
+    notices = graph.get_notices()
+    assert notices.has_error
+    assert len(notices.errors) == 1
+
+    assert notices.errors[0].enum == NotificationEnum.ERROR_GENERIC
+    assert notices.errors[0].message.endswith(f"Faust patch not found: {tmp_path}/missing.dsp")
+
+    hv_graph = graph.to_hv()
+    _, obj = next(iter(hv_graph.objects.items()))
+    assert obj.args["faust_id"] == 0
+    assert obj.args["faust_patch"] == "missing"
+    assert obj.args["num_inlets"] == 0
+    assert obj.args["num_outlets"] == 0

@@ -13,12 +13,26 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+from functools import lru_cache
 from pathlib import Path
+from subprocess import CalledProcessError
 
+from faustdoctor.call_faust import call_faust
+
+from hvcc.core.hv2ir.HeavyLangObject import HeavyLangObject
 from hvcc.types.Heavy import Heavy, HvPos
 
 from .NotificationEnum import NotificationEnum
 from .PdObject import PdObject
+
+
+@lru_cache
+def _faust_io_counts(path: str, mtime: float, size: int) -> tuple[int, int]:
+    result = call_faust(str(path), ["-cn", "fst_dsp", "-single"], lang="c")
+    return (
+        int(result.docmd.findtext("inputs", "0")) + 1,
+        int(result.docmd.findtext("outputs", "0")) + 1
+    )
 
 
 class PdFaustObject(PdObject):
@@ -36,6 +50,7 @@ class PdFaustObject(PdObject):
         pos_y: int = 0
     ) -> None:
         assert obj_type == "faustgen2~"
+        obj_type = "faustgen~"
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
         if len(self.obj_args) == 0:
@@ -43,15 +58,9 @@ class PdFaustObject(PdObject):
         elif len(self.obj_args) > 1:
             self.add_error("Only a single patch argument is allowed")
 
-        self.faustpatch = self.obj_args[0] if len(self.obj_args) > 0 else ""
-
-    @staticmethod
-    def _num_iolets(connections: dict) -> int:
-        """ Returns the number of inlets/outlets needed to hold all connections.
-        """
-        if len(connections) == 0:
-            return 0
-        return max(int(index) for index in connections) + 1
+        self.faust_patch: str = self.obj_args[0] if len(self.obj_args) > 0 else ""
+        self.faust_id: int = 0
+        self.faust_io_counts: tuple[int, int] | None = None
 
     def get_inlet_connection_type(self, inlet_index: int) -> str | None:
         """ In faustgen2~ the first inlet is always for control messages.
@@ -66,11 +75,11 @@ class PdFaustObject(PdObject):
         return "-->" if outlet_index == 0 else "~f>"
 
     def validate_configuration(self) -> None:
-        if not self.faustpatch:
+        if not self.faust_patch:
             # already reported as a missing argument
             return
 
-        patch = Path(self.faustpatch).expanduser()
+        patch = Path(self.faust_patch).expanduser()
 
         if not patch.is_absolute():
             # a relative patch is relative to the Pd file the object lives in,
@@ -85,7 +94,10 @@ class PdFaustObject(PdObject):
             return
 
         # store the resolved absolute path to the Faust patch
-        self.faustpatch = str(patch)
+        self.faust_patch = str(patch)
+
+        # resolve an id for the patch as hvhash
+        self.faust_id = HeavyLangObject.get_hash(str(patch))
 
         for conn_type, connections in self._inlet_connections.items():
             expected = self.get_inlet_connection_type(int(conn_type))
@@ -101,13 +113,22 @@ class PdFaustObject(PdObject):
                     self.add_error(f"Outlet {connect.outlet_index} expected type {expected}, got {connect.conn_type}",
                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
 
+        try:
+            st = dsp_path.stat()
+            self.faust_io_counts = _faust_io_counts(str(dsp_path), st.st_mtime, st.st_size)
+        except CalledProcessError as e:
+            self.add_error(f"Cannot execute faust: {e.stderr or e}")
+        except OSError as e:  # FileNotFoundError is a subclass
+            self.add_error(f"Cannot execute faust: {e}")
+
     def to_hv(self) -> Heavy:
         return Heavy(
             type=f"__{self.obj_type}",
+            properties=HvPos(x=self.pos_x, y=self.pos_y),
             args={
-                "faustpatch": self.faustpatch,
-                "num_inlets": self._num_iolets(self._inlet_connections),
-                "num_outlets": self._num_iolets(self._outlet_connections)
-            },
-            properties=HvPos(x=self.pos_x, y=self.pos_y)
+                "faust_id": self.faust_id,
+                "faust_patch": self.faust_patch,
+                "num_inlets": self.faust_io_counts[0] if self.faust_io_counts else 0,
+                "num_outlets": self.faust_io_counts[1] if self.faust_io_counts else 0,
+            }
         )

@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from hvcc.core.hv2ir.hv2ir import hv2ir
 from hvcc.interpreters.pd2hv.pd2hv import pd2hv
 from hvcc.interpreters.pd2hv.PdParser import PdParser
@@ -45,6 +47,7 @@ def obj_id_from_type(ir: IRGraph, obj_type: str) -> str:
     )
 
 
+@pytest.mark.requires_faust
 def test_faustgen_ir_base(tmp_path: Path):
     faust_patch = tmp_path / "stereogain.dsp"
     faust_patch.write_text(
@@ -77,9 +80,10 @@ def test_faustgen_ir_object_and_init(tmp_path: Path):
         type="graph",
         objects={
             "faust": Heavy(
-                type="__faustgen2~",
+                type="__faustgen~",
                 args={
-                    "faustpatch": "gain",
+                    "faust_id": 0,
+                    "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -98,11 +102,11 @@ def test_faustgen_ir_object_and_init(tmp_path: Path):
     ir = compile_hv_to_ir(tmp_path, hv_graph)
 
     faust_id, faust_obj = next(
-        (obj_id, obj) for obj_id, obj in ir.objects.items() if obj.type == "__faustgen2~"
+        (obj_id, obj) for obj_id, obj in ir.objects.items() if obj.type == "__faustgen~"
     )
 
     assert faust_id in ir.init.order
-    assert faust_obj.args["faustpatch"] == "gain"
+    assert faust_obj.args["faust_patch"] == "gain"
 
 
 def test_faustgen_ir_control_connections(tmp_path: Path):
@@ -112,9 +116,10 @@ def test_faustgen_ir_control_connections(tmp_path: Path):
             "recv": Heavy(type="receive", args={"name": "param_in"},
                           annotations={"scope": "public"}),
             "faust": Heavy(
-                type="__faustgen2~",
+                type="__faustgen~",
                 args={
-                    "faustpatch": "gain",
+                    "faust_id": 0,
+                    "faust_patch": "gain",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -145,7 +150,7 @@ def test_faustgen_ir_control_connections(tmp_path: Path):
 
     send_msgs = {msg.id: msg for msg in ir.control.sendMessage}
 
-    faust_id = obj_id_from_type(ir, "__faustgen2~")
+    faust_id = obj_id_from_type(ir, "__faustgen~")
     recv_id = obj_id_from_type(ir, "__receive")
     print_id= obj_id_from_type(ir, "__print")
 
@@ -165,9 +170,10 @@ def test_faustgen_ir_signal_buffers_exclude_control_iolets(tmp_path: Path):
                           annotations={"scope": "public"}),
             "adc": Heavy(type="adc", args={"channels": [1, 2]}),
             "faust": Heavy(
-                type="__faustgen2~",
+                type="__faustgen~",
                 args={
-                    "faustpatch": "stereo_gain",
+                    "faust_id": 0,
+                    "faust_patch": "stereo_gain",
                     "num_inlets": 3,
                     "num_outlets": 3,
                 },
@@ -211,7 +217,7 @@ def test_faustgen_ir_signal_buffers_exclude_control_iolets(tmp_path: Path):
 
     ir = compile_hv_to_ir(tmp_path, hv_graph)
 
-    faust_id = obj_id_from_type(ir, "__faustgen2~")
+    faust_id = obj_id_from_type(ir, "__faustgen~")
     dacs = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__add~f"]
     dac1_id = dacs[0]
     dac2_id = dacs[1]
@@ -236,9 +242,10 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
         type="graph",
         objects={
             "faust": Heavy(
-                type="__faustgen2~",
+                type="__faustgen~",
                 args={
-                    "faustpatch": "osc",
+                    "faust_id": 0,
+                    "faust_patch": "osc",
                     "num_inlets": 2,
                     "num_outlets": 2,
                 },
@@ -255,7 +262,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
     )
 
     ir = compile_hv_to_ir(tmp_path, hv_graph)
-    faust_id = obj_id_from_type(ir, "__faustgen2~")
+    faust_id = obj_id_from_type(ir, "__faustgen~")
 
     process_by_id = {entry.id: entry for entry in ir.signal.processOrder}
     faust_entry = process_by_id[faust_id]
@@ -264,6 +271,7 @@ def test_faustgen_ir_unconnected_signal_inlet_uses_zero_buffer(tmp_path: Path):
     assert faust_entry.outputBuffers[0].type == "~f>"
 
 
+@pytest.mark.requires_faust
 def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     faust_patch = tmp_path / "gain.dsp"
     faust_name = faust_patch.parent / faust_patch.stem
@@ -286,10 +294,10 @@ def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
 #X connect 5 0 0 0;
 """)
 
-    faust_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__faustgen2~"]
+    faust_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__faustgen~"]
     assert len(faust_ids) == 1
     faust_id = faust_ids[0]
-    assert ir.objects[faust_id].args["faustpatch"] == str(faust_name)
+    assert ir.objects[faust_id].args["faust_patch"] == str(faust_name)
     assert faust_id in ir.init.order
 
     process_by_id = {entry.id: entry for entry in ir.signal.processOrder}

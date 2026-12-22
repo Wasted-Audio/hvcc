@@ -323,5 +323,5 @@ LANG_CLASS_DICT = {
     "__pack": HIrPack,
     "__expr": HIrExpr,
     "__expr~": HIrExpr,
-    "__faustgen2~": HIrFaust
+    "__faustgen~": HIrFaust
 }

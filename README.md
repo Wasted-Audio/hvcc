@@ -57,6 +57,7 @@ Python 3.10 up to 3.15
 - `pydantic-extra-types` (for data types)
 - `arpeggio` (for `expr~` translation)
 - `pillow` (for `c2meta` panel generation)
+- `faust` (when using `faustgen2~`)
 
 For tests:
 
@@ -65,6 +66,7 @@ For tests:
 - `midifile` (git submodule)
 - `tinywav` (git submodule)
 - `clang/clang++` (system install)
+- `faust` (system install)
 
 ## Installation
 

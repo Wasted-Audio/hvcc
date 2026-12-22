@@ -33,7 +33,9 @@ class TestPdMIDIOutPatches(TestPdMIDIBase):
             "-o create_test_midi ; " \
             "./create_test_midi"
 
-        subprocess.run(command, check=False, capture_output=True, shell=True)
+        result = subprocess.run(command, capture_output=True, text=True, shell=True, check=False)
+        if result.returncode != 0:
+            raise RuntimeError(f"create_test_midi failed:\n{result.stdout}\n{result.stderr}")
 
     def test_noteout(self):
         self._test_midi_patch("test-noteout.pd")

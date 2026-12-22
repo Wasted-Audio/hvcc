@@ -31,7 +31,7 @@ class SignalNam(HeavyObject):
     preamble = "sNam"
 
     @classmethod
-    def get_C_struct(cls, obj_type: str = "") -> str:
+    def get_C_struct(cls, obj_type: str, args: dict) -> str:
         if obj_type == '__nam_nano~f':
             return "SignalNamNano"
         elif obj_type == '__nam_feather~f':

@@ -83,6 +83,7 @@ nav:
     - MetaModule: adr/ADR-007-MetaModule-Generator.md
     - Unified GUI Object Order: adr/ADR-008-Unified-GUI-Object-Order.md
     - Faust2Heavy Initial Support: adr/ADR-009-Faust2Heavy-Initial-Support.md
+    - Faust2Heavy Signal Processing: adr/ADR-010-Faust2Heavy-Signal-Processing.md
 
   - Community & Development:
     - Changelog: changelog.md
