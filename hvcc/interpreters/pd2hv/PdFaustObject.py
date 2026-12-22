@@ -58,9 +58,9 @@ class PdFaustObject(PdObject):
         elif len(self.obj_args) > 1:
             self.add_error("Only a single patch argument is allowed")
 
-        self.faust_patch = self.obj_args[0] if len(self.obj_args) > 0 else ""
-        self.faust_id = 0
-        self.faust_io_counts = None
+        self.faust_patch: str = self.obj_args[0] if len(self.obj_args) > 0 else ""
+        self.faust_id: int = 0
+        self.faust_io_counts: tuple[int, int] | None = None
 
     def get_inlet_connection_type(self, inlet_index: int) -> str | None:
         """ In faustgen2~ the first inlet is always for control messages.
