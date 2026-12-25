@@ -58,7 +58,4 @@ class HIrFaust(HeavyIrObject):
         return outlet_index > 0
 
     def _resolved_outlet_type(self, outlet_index: int = 0) -> LangLetType:
-        # The faustgen2~ object has a dynamic number of outlets, which cannot be
-        # described statically in heavy.ir.json. The first outlet always carries
-        # control messages, the rest carry signals.
-        return "-->" if outlet_index == 0 else "~f>"
+        return "~f>" if self.outlet_requires_signal(outlet_index) else "-->"
