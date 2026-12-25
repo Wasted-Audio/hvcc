@@ -49,7 +49,8 @@ class PdFaustObject(PdObject):
         pos_x: int = 0,
         pos_y: int = 0
     ) -> None:
-        assert obj_type == "faustgen2~"
+        assert obj_type in ("faustgen~", "faustgen2~")
+        self.version: int = 1 if obj_type == "faustgen~" else 2
         obj_type = "faustgen~"
         super().__init__(obj_type, obj_args, pos_x, pos_y)
 
@@ -63,20 +64,68 @@ class PdFaustObject(PdObject):
         self.faust_io_counts: tuple[int, int] | None = None
 
     def get_inlet_connection_type(self, inlet_index: int) -> str | None:
-        """ In faustgen2~ the first inlet is always for control messages.
+        """ In both faustgen~ the first inlet is always for both control messages and signal.
+            In faustgen2~ the first inlet is always for control messages.
             The rest are signal.
         """
+        if self.version == 1:
+            return "-~>" if inlet_index == 0 else "~f>"
         return "-->" if inlet_index == 0 else "~f>"
 
     def get_outlet_connection_type(self, outlet_index: int) -> str | None:
-        """ In faustgen2~ the first outlet is always for control messages.
+        """ In Faustgen~ the last outlet is always for control messages.
+            The rest are signal.
+            In faustgen2~ the first outlet is always for control messages.
             The rest are signal.
         """
+        if self.version == 1:
+            self._resolve_faust_io()
+            if self.faust_io_counts is None:
+                return "~f>"
+            return "~f>" if outlet_index < (self.faust_io_counts[1] - 1) else "-->"
         return "-->" if outlet_index == 0 else "~f>"
 
     def validate_configuration(self) -> None:
-        if not self.faust_patch:
-            # already reported as a missing argument
+        self._resolve_faust_io()
+        if self.faust_io_counts is None:
+            return
+
+        for conn_type, connections in self._inlet_connections.items():
+            for connect in connections:
+                if self.version == 1 and connect.inlet_index == 0:
+                    if connect.conn_type not in ("-->", "-~>", "~f>"):
+                        self.add_error(f"Inlet {connect.inlet_index} expected type -~> or ~f>, got {connect.conn_type}",
+                                       NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
+                        continue
+                else:
+                    expected = self.get_inlet_connection_type(int(conn_type))
+                    if connect.conn_type != expected:
+                        self.add_error(f"Inlet {connect.inlet_index} expected type {expected}, got {connect.conn_type}",
+                                    NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
+
+        for conn_type, connections in self._outlet_connections.items():
+            expected = self.get_outlet_connection_type(int(conn_type))
+            for connect in connections:
+                if connect.conn_type != expected:
+                    self.add_error(f"Outlet {connect.outlet_index} expected type {expected}, got {connect.conn_type}",
+                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
+
+    def to_hv(self) -> Heavy:
+        return Heavy(
+            type=f"__{self.obj_type}",
+            properties=HvPos(x=self.pos_x, y=self.pos_y),
+            args={
+                "faust_id": self.faust_id,
+                "faust_patch": self.faust_patch,
+                "version": self.version,
+                "num_inlets": (self.faust_io_counts[0] - 1 if self.version == 1
+                               else self.faust_io_counts[0]) if self.faust_io_counts else 0,
+                "num_outlets": self.faust_io_counts[1] if self.faust_io_counts else 0,
+            }
+        )
+
+    def _resolve_faust_io(self) -> None:
+        if self.faust_io_counts is not None or not self.faust_patch:
             return
 
         patch = Path(self.faust_patch).expanduser()
@@ -99,20 +148,6 @@ class PdFaustObject(PdObject):
         # resolve an id for the patch as hvhash
         self.faust_id = HeavyLangObject.get_hash(str(patch))
 
-        for conn_type, connections in self._inlet_connections.items():
-            expected = self.get_inlet_connection_type(int(conn_type))
-            for connect in connections:
-                if connect.conn_type != expected:
-                    self.add_error(f"Inlet {connect.inlet_index} expected type {expected}, got {connect.conn_type}",
-                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
-
-        for conn_type, connections in self._outlet_connections.items():
-            expected = self.get_outlet_connection_type(int(conn_type))
-            for connect in connections:
-                if connect.conn_type != expected:
-                    self.add_error(f"Outlet {connect.outlet_index} expected type {expected}, got {connect.conn_type}",
-                                   NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
-
         try:
             st = dsp_path.stat()
             self.faust_io_counts = _faust_io_counts(str(dsp_path), st.st_mtime, st.st_size)
@@ -121,14 +156,4 @@ class PdFaustObject(PdObject):
         except OSError as e:  # FileNotFoundError is a subclass
             self.add_error(f"Cannot execute faust: {e}")
 
-    def to_hv(self) -> Heavy:
-        return Heavy(
-            type=f"__{self.obj_type}",
-            properties=HvPos(x=self.pos_x, y=self.pos_y),
-            args={
-                "faust_id": self.faust_id,
-                "faust_patch": self.faust_patch,
-                "num_inlets": self.faust_io_counts[0] if self.faust_io_counts else 0,
-                "num_outlets": self.faust_io_counts[1] if self.faust_io_counts else 0,
-            }
-        )
+        return

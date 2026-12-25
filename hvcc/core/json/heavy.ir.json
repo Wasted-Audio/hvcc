@@ -1126,6 +1126,13 @@
         "required": true
     },
     {
+        "name": "version",
+        "value_type": "int",
+        "description": "Version of the faust object",
+        "default": 1,
+        "required": true
+    },
+    {
       "name": "num_inlets",
       "value_type": "int",
       "description": "Number of inlets for this instance",
