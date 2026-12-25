@@ -313,3 +313,11 @@ def test_faustgen_pd_to_ir_end_to_end(tmp_path: Path):
     assert faust_id in send_msgs
     assert len(send_msgs[faust_id].onMessage[0]) == 0
     assert len(send_msgs[faust_id].onMessage[1]) == 1
+
+    msg_ids = [obj_id for obj_id, obj in ir.objects.items() if obj.type == "__message"]
+    assert len(msg_ids) == 1
+
+    # the message reaches faustgen~'s mixed inlet 0
+    assert send_msgs[msg_ids[0]].onMessage[0] == [
+        IROnMessage(id=faust_id, inletIndex=0)
+    ]
