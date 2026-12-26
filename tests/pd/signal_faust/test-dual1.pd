@@ -1,0 +1,8 @@
+#N canvas 827 239 282 207 12;
+#X obj 69 29 osc~ 220;
+#X obj 69 154 dac~;
+#X obj 86 91 faustgen~ osc;
+#X obj 69 59 faustgen~ gain;
+#X connect 0 0 3 0;
+#X connect 2 0 1 1;
+#X connect 3 0 1 0;

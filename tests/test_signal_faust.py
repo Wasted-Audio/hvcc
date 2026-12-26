@@ -19,20 +19,35 @@ class TestPdSignalFaustPatches(TestPdSignalBase):
     SCRIPT_DIR = Path(__file__).parent
     TEST_DIR = Path(Path(__file__).parent, "pd", "signal_faust")
 
-    def test_osc(self):
-        self._test_signal_patch("test-osc.pd")
+    def test_osc1(self):
+        self._test_signal_patch("test-osc1.pd")
 
-    def test_stereo(self):
-        self._test_signal_patch("test-stereo.pd")
+    def test_stereo1(self):
+        self._test_signal_patch("test-stereo1.pd")
 
-    def test_stereo_unconnected(self):
-        self._test_signal_patch("test-stereo-unconnected.pd")
+    def test_stereo_unconnected1(self):
+        self._test_signal_patch("test-stereo-unconnected1.pd")
 
-    def test_dual(self):
-        self._test_signal_patch("test-dual.pd")
+    def test_dual1(self):
+        self._test_signal_patch("test-dual1.pd")
 
-    def test_double(self):
-        self._test_signal_patch("test-double.pd")
+    def test_double1(self):
+        self._test_signal_patch("test-double1.pd")
+
+    def test_osc2(self):
+        self._test_signal_patch("test-osc2.pd")
+
+    def test_stereo2(self):
+        self._test_signal_patch("test-stereo2.pd")
+
+    def test_stereo_unconnected2(self):
+        self._test_signal_patch("test-stereo-unconnected2.pd")
+
+    def test_dual2(self):
+        self._test_signal_patch("test-dual2.pd")
+
+    def test_double2(self):
+        self._test_signal_patch("test-double2.pd")
 
 
 def main():
