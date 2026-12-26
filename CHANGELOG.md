@@ -6,7 +6,7 @@ Next Release
 
 Features:
 
-* Support `faustgen2~` object (does not support control messages)
+* Support for `faustgen~` and `faustgen2~` objects (do not yet support control messages)
 
 Bugfixes:
 

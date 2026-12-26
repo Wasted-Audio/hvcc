@@ -142,4 +142,4 @@ This list will be continuously expanded to document differences in object behavi
 - `[expr~]` only supports signal inputs.
 - `[list]` only accepts operation argument. Does not support tosymbol/fromsymbol.
 - `[t]`/`[trigger]` does not support `l/list` or `p/pointer` arguments.
-- `[faustgen2~]` does not support recompilation and requires `faust` to be installed.
+- `[faustgen~]` and `[faustgen2~]` do not support recompilation and require `faust` to be installed.

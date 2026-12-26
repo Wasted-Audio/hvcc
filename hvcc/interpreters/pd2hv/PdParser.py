@@ -807,6 +807,7 @@ class PdParser:
         "dac~": PdAudioIoObject,
         "expr": PdExprObject,
         "expr~": PdExprObject,
+        "faustgen~": PdFaustObject,
         "faustgen2~": PdFaustObject,
         "inlet": PdLetObject,
         "inlet~": PdLetObject,

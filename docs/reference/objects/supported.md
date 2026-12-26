@@ -240,6 +240,7 @@ Objects ported from other PD externals
 | else/knob | converted to `[f ]` <sup>1</sup> |
 | else/popmenu | converted to `[f ]` <sup>1</sup> |
 | pdnam~ | only supports WaveNet models Nano, Feather, Lite, and Standard |
+| faustgen~ | does not support recompilation and requires `faust` to be installed |
 | faustgen2~ | does not support recompilation and requires `faust` to be installed |
 
 1. Supports setting send/receive configuration, see [Getting Started](../../getting-started/patching.md#gui-objects)

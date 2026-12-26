@@ -1,0 +1,6 @@
+#N canvas 827 239 218 189 12;
+#X obj 111 34 osc~ 220;
+#X obj 24 83 faustgen~ stereo;
+#X obj 67 119 dac~ 1;
+#X connect 0 0 1 1;
+#X connect 1 1 2 0;

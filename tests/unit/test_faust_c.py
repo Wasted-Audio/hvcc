@@ -59,7 +59,8 @@ def test_C_gen_header():
     args = {
         "faust_id": 123,
         "num_inlets": 3,
-        "num_outlets": 3
+        "num_outlets": 3,
+        "version": 2
     }
     header, code = SignalFaust.get_C_gen_header_code("faustgen", "abc", args)
     assert header == "HvFaust_123.h"
@@ -70,7 +71,8 @@ def test_C_gen_header():
     args = {
         "faust_id": 123,
         "num_inlets": 1,
-        "num_outlets": 1
+        "num_outlets": 1,
+        "version": 2
     }
     header, code = SignalFaust.get_C_gen_header_code("faustgen", "abc", args)
     assert header == "HvFaust_123.h"
@@ -82,7 +84,8 @@ def test_C_gen_impl():
     args = {
         "faust_id": 123,
         "num_inlets": 3,
-        "num_outlets": 3
+        "num_outlets": 3,
+        "version": 2
     }
     impl, code = SignalFaust.get_C_gen_impl_code("faustgen", "abc", args)
     assert impl == "HvFaust_123.c"
@@ -93,7 +96,8 @@ def test_C_gen_impl():
     args = {
         "faust_id": 123,
         "num_inlets": 1,
-        "num_outlets": 1
+        "num_outlets": 1,
+        "version": 2
     }
     impl, code = SignalFaust.get_C_gen_impl_code("faustgen", "abc", args)
     assert impl == "HvFaust_123.c"
