@@ -36,7 +36,7 @@ class HIrFaust(HeavyIrObject):
                          num_inlets=args["num_inlets"] if args is not None else 1,
                          num_outlets=args["num_outlets"] if args is not None else 1,
                          annotations=annotations)
-        self.version: int = args["version"]
+        self.version: int = self.args["version"]
 
     def inlet_requires_signal(self, inlet_index: int = 0) -> bool:
         """ In faustgen~ the first inlet is always for both control messages and signal.

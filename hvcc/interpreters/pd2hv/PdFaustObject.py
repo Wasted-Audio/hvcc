@@ -93,8 +93,8 @@ class PdFaustObject(PdObject):
         for conn_type, connections in self._inlet_connections.items():
             for connect in connections:
                 if self.version == 1 and connect.inlet_index == 0:
-                    if connect.conn_type not in ("-->", "-~>", "~f>"):
-                        self.add_error(f"Inlet {connect.inlet_index} expected type -~> or ~f>, got {connect.conn_type}",
+                    if connect.conn_type not in ("-->", "~f>"):
+                        self.add_error(f"Inlet {connect.inlet_index} expected type --> or ~f>, got {connect.conn_type}",
                                        NotificationEnum.ERROR_UNSUPPORTED_CONNECTION)
                         continue
                 else:
@@ -155,5 +155,3 @@ class PdFaustObject(PdObject):
             self.add_error(f"Cannot execute faust: {e.stderr or e}")
         except OSError as e:  # FileNotFoundError is a subclass
             self.add_error(f"Cannot execute faust: {e}")
-
-        return
